@@ -1,0 +1,178 @@
+{
+ "build": "1",
+ "program_offset": 203205,
+ "program_sha256": "01558954ff5bdad1564173b3f28836a4990a878cbafbd5865e1a08f690324206",
+ "title": [
+  226872,
+  562540
+ ],
+ "data_files": 552,
+ "data_bytes": 259178634,
+ "files": {
+  "Setup.EXE": "431eb7456d07aa42e3c13794ecec62b135967d412205d82249839bbe690a81f1",
+  "DA3.id": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "CDDATA/Behaviors/Da3.dll": "809560684f742b4412f7c0cd9b586bdd7f971786aff5ac7edd9104cd9dc0487d",
+  "CDDATA/VxMath.dll": "fcc4c7a895ccc2214da4830c11ab9c5d0e1cd63460fa020e0d27b60ca2148ae1",
+  "CDDATA/CK2.dll": "6cd1d3f1b3f6c5e9b9c9e745e63d15e64c72e61572e93e47bec8e7c1e22469bd",
+  "CDDATA/imgutils.dll": "d97fc5f2c4d78a24796228812b6d99b8a8bf91c3fa7040d73bfd9cd0322c9a57",
+  "CDDATA/Behaviors/3DTransfo.dll": "a0107826ce7cfb437c80e5a89f56b76c7a3124caf1371f064169db241ea4f274",
+  "CDDATA/Behaviors/Cameras.dll": "c60011188a259498df33b9590c32f1f319448e6dfb24b531a2fecd0ab5f5eaea",
+  "CDDATA/Behaviors/Characters.dll": "8f18badd93f54726b11f7b9d05978e77b15e8db9f44fcad52a5f397fd3435259",
+  "CDDATA/Behaviors/Collisions.dll": "ec1f70a6f95c7edfd40aa8b97dc708ccecbff65e011137dff826d625add6c45f",
+  "CDDATA/Behaviors/Controllers.dll": "5b7ae7630642bbda54fb246eae22317c999b5d6811bc206dec884259811499cd",
+  "CDDATA/Behaviors/Lights.dll": "f8a238ca186598fcda8cb607fcd743aac1e94c786fcfdd5b395f0d970aa3c7fe",
+  "CDDATA/Behaviors/Logics.dll": "2677283e397f7908a8dad9ef3e4255bd5f02a1b9b41b819d1c9e503ac2f30850",
+  "CDDATA/Behaviors/Materials.dll": "843df040e0623ee400de2518db113d8347cc3e403985a616b72dbc6a6674aaa1",
+  "CDDATA/Behaviors/MeshModifiers.dll": "e763d1514ec1e0935c7fc5a52adc720ae6475f9321e65b6f6f8b8c5291061ba3",
+  "CDDATA/Behaviors/Narratives.dll": "b31de43dafaa2c3af9bbba8f44f164a3d07de3f0859c03d33161bbc52283c447",
+  "CDDATA/Behaviors/ParticleSystems.dll": "b8416fcead7f9a1a4f099a254cdfbf035743feee1f80cd1c28983fcbf9a5323b",
+  "CDDATA/Behaviors/Sounds.dll": "ade81f4c169196e201c4a860d1b47a31c8f28254a0112f8579a0edef2071a52f",
+  "CDDATA/Behaviors/Visuals.dll": "7081b6ce8cfed2dc32d3dfbd29be55d923790e235c033e21b7b48943534c210f",
+  "CDDATA/Behaviors/WebBehaviors.dll": "f1b04f37acc70c178bf94fcec53052731822a3b413fe2707746586a721c46b56",
+  "CDDATA/Behaviors/WorldEnvironments.dll": "a31e34e8ff887f9ef0868744b20fc41e2deeaed163a783b4be8cee9bcf65e95e",
+  "CDDATA/RenderEngines/Vx3D_D3DR.dll": "3159d423ce403ef54233639abd65d57984f8f376dc4d0ed579b97a25b8306cd7",
+  "CDDATA/RenderEngines/Vx3D_GLR.dll": "b3415ea7835181aea214a1c33113444aedcd6d781b133644d5165d80869d579a",
+  "CDDATA/Plugins/NemoLoaderR.dll": "89f90a90406e2f888cefb08e5f10ea11ae95b8375bbd6527cb3038b068a141e4",
+  "CDDATA/Plugins/WMAReader.dll": "44bff78a4803f8ddb420df226223799184e0f60985f908aff821316bc173fc7c",
+  "CDDATA/Plugins/WavReader.dll": "2d2fa0825f31ab14d21b14f81f1db2f298182ad309a3764187739e02ee2b714c",
+  "CDDATA/SMACKW32.DLL": "017abbca0818016427f895491e7c9dca39995b496a4c0b984123f72d1f675f90",
+  "CDDATA/binkw32.dll": "6b33d3f6a522f08be15bf57a9af39aa6bcaaea3233e37b8dd66447a8f8871b59"
+ },
+ "modules": [
+  {
+   "file": "DA3.exe",
+   "base": "0x400000",
+   "tag": "game"
+  },
+  {
+   "file": "Behaviors/Da3.dll",
+   "base": "0x11200000",
+   "tag": "mod_da3"
+  },
+  {
+   "file": "VxMath.dll",
+   "base": "0x20000000",
+   "tag": "mod_vxmath"
+  },
+  {
+   "file": "CK2.dll",
+   "base": "0x10000000",
+   "tag": "mod_ck2"
+  },
+  {
+   "file": "imgutils.dll",
+   "base": "0x20230000",
+   "tag": "mod_imgutils"
+  },
+  {
+   "file": "Behaviors/3DTransfo.dll",
+   "base": "0x11a00000",
+   "tag": "mod_3dtransfo"
+  },
+  {
+   "file": "Behaviors/Cameras.dll",
+   "base": "0x11c00000",
+   "tag": "mod_cameras"
+  },
+  {
+   "file": "Behaviors/Characters.dll",
+   "base": "0x11e00000",
+   "tag": "mod_characters"
+  },
+  {
+   "file": "Behaviors/Collisions.dll",
+   "base": "0x12000000",
+   "tag": "mod_collisions"
+  },
+  {
+   "file": "Behaviors/Controllers.dll",
+   "base": "0x12200000",
+   "tag": "mod_controllers"
+  },
+  {
+   "file": "Behaviors/Lights.dll",
+   "base": "0x12400000",
+   "tag": "mod_lights"
+  },
+  {
+   "file": "Behaviors/Logics.dll",
+   "base": "0x12600000",
+   "tag": "mod_logics"
+  },
+  {
+   "file": "Behaviors/Materials.dll",
+   "base": "0x12800000",
+   "tag": "mod_materials"
+  },
+  {
+   "file": "Behaviors/MeshModifiers.dll",
+   "base": "0x12a00000",
+   "tag": "mod_meshmodifiers"
+  },
+  {
+   "file": "Behaviors/Narratives.dll",
+   "base": "0x12c00000",
+   "tag": "mod_narratives"
+  },
+  {
+   "file": "Behaviors/ParticleSystems.dll",
+   "base": "0x20620000",
+   "tag": "mod_particlesystems"
+  },
+  {
+   "file": "Behaviors/Sounds.dll",
+   "base": "0x13000000",
+   "tag": "mod_sounds"
+  },
+  {
+   "file": "Behaviors/Visuals.dll",
+   "base": "0x13200000",
+   "tag": "mod_visuals"
+  },
+  {
+   "file": "Behaviors/WebBehaviors.dll",
+   "base": "0x13400000",
+   "tag": "mod_webbehaviors"
+  },
+  {
+   "file": "Behaviors/WorldEnvironments.dll",
+   "base": "0x13600000",
+   "tag": "mod_worldenvironments"
+  },
+  {
+   "file": "RenderEngines/Vx3D_D3DR.dll",
+   "base": "0x20390000",
+   "tag": "mod_vx3d_d3dr"
+  },
+  {
+   "file": "RenderEngines/Vx3D_GLR.dll",
+   "base": "0x13a00000",
+   "tag": "mod_vx3d_glr"
+  },
+  {
+   "file": "Plugins/NemoLoaderR.dll",
+   "base": "0x13c00000",
+   "tag": "mod_nemoloaderr"
+  },
+  {
+   "file": "Plugins/WMAReader.dll",
+   "base": "0x13e00000",
+   "tag": "mod_wmareader"
+  },
+  {
+   "file": "Plugins/WavReader.dll",
+   "base": "0x14000000",
+   "tag": "mod_wavreader"
+  },
+  {
+   "file": "SMACKW32.DLL",
+   "base": "0x14400000",
+   "tag": "mod_smackw32"
+  },
+  {
+   "file": "binkw32.dll",
+   "base": "0x14200000",
+   "tag": "mod_binkw32"
+  }
+ ]
+}

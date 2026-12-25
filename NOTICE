@@ -1,0 +1,15 @@
+Deer Avenger 3D for Apple Silicon
+Unofficial fan project, GPL-3.0-or-later (see LICENSE).
+
+Built on Need for Speed Classics PC for Mac 0.1.2, Copyright (C) 2026 Oleksandr Kostenko and contributors,
+GPL-3.0-or-later. Its x86 lifter and runtime are included, unchanged, in the released app. Their source:
+https://github.com/sanyokkua/nfs-classics-pc-recompile/tree/v0.1.2
+
+The released app also includes, unchanged:
+- Capstone by Nguyen Anh Quynh, BSD-3-Clause, https://github.com/capstone-engine/capstone
+- SDL3 by Sam Lantinga and contributors, Zlib, https://github.com/libsdl-org/SDL
+- MoltenVK by the Khronos Group, Apache-2.0, https://github.com/KhronosGroup/MoltenVK
+The runtime also contains Dear ImGui (MIT) and Roboto (Apache-2.0).
+Their license texts are in the app under Contents/Resources/kit/licenses.
+
+No game code or data is part of this project or its releases. The game is built on the player's Mac from their own disc.
