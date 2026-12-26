@@ -84,11 +84,12 @@ static void test_walking(X86*c){
 #undef KEY
  atomic_store(&always_run,1);x86_free(input);
 }
-// An hour in the menu must not show on the engine's clock.
+// Neither an hour in the menu nor the computer's time since it was switched on may show on the engine's clock.
 static void test_clock(X86*c){
  unsigned at=x86_alloc(16,8),clock=x86_thunk(engine_clock,"test!EngineClock"),rate=at+8;uint64_t a,b,hz;
  CALL("kernel32.dll!QueryPerformanceFrequency",rate);memcpy(&hz,M+rate,8);
  CHECK(test_method(c,clock,1,&at));memcpy(&a,M+at,8);
+ CHECK(a/hz<3600); // counts from the start of the game, however long the computer has been on
  paused_ns+=3600000000000ull;test_method(c,clock,1,&at);memcpy(&b,M+at,8);paused_ns-=3600000000000ull;
  CHECK(llabs((long long)(a-b)-(long long)(3600*hz))<(long long)hz/10);
  test_method(c,clock,1,&at);memcpy(&b,M+at,8);CHECK(b>=a&&b-a<hz/10);

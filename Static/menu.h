@@ -34,13 +34,16 @@ static void is_key_up(X86*c){W(1,A<256&&!key_state(c->r[ECX],A));}
 // The engine's clock without the time spent in the menu. One long step after a pause can break a
 // scene: when it hit Bambo raising a gun, the scope and the right mouse button were gone for good.
 // The videos have another clock and keep playing behind the menu.
+// It also starts at 1 second. The engine keeps milliseconds in a float, and Windows and macOS count from when the computer
+// was switched on: after nine days a float has steps of 64 ms, and everybody moved 15 times a second at any frame rate.
 static uint64_t paused_ns;
 static void engine_clock(X86*c){
  unsigned at=A,frequency=x86_alloc(8,8);
  unsigned ok=x86_callback(c,win32_import("kernel32.dll!QueryPerformanceCounter"),1,&at);
  x86_callback(c,win32_import("kernel32.dll!QueryPerformanceFrequency"),1,&frequency);
  uint64_t now,rate;memcpy(&now,M+at,8);memcpy(&rate,M+frequency,8);x86_free(frequency);
- now-=(uint64_t)((double)paused_ns*rate/1e9);memcpy(M+at,&now,8);
+ static uint64_t start;if(!start)start=now-rate;
+ now-=start+(uint64_t)((double)paused_ns*rate/1e9);memcpy(M+at,&now,8);
  W(1,ok);
 }
 
