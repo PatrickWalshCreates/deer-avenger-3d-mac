@@ -15,6 +15,7 @@ static unsigned object(const char*kind){
  return p;
 }
 #include "surface.h"
+#include "cheats.h"
 #include "gdi.h"
 static void create_draw(X86*c){wr32(B,object("Draw"));W(3,0);}
 static void com(X86*c){
@@ -72,7 +73,7 @@ static void com(X86*c){
  F("Clipper/8")W(3,0);
  F("Draw/23"){if(C)wr32(C,128<<20);if(ARG(3))wr32(ARG(3),96<<20);W(4,0);}
  F("Surface/5"){if(C)blit(B,C,ARG(3),ARG(4));W(6,0);}
- F("Surface/11"){present();W(3,0);}
+ F("Surface/11"){present();cheats_frame(c);W(3,0);}
  F("Surface/21"){wr32(B,32);wr32(B+4,64);wr32(B+12,16);wr32(B+16,0xf800);wr32(B+20,0x7e0);wr32(B+24,31);W(2,0);}
  F("D3D/6"){wr32(B,object("Viewport"));W(3,0);}
  F("D3D/5"){wr32(B,object("Material"));W(3,0);}

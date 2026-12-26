@@ -62,6 +62,10 @@ static void menu_imports(void){
   if(i->target==0x100528b0)wr32(i->slot,x86_thunk(is_key_down,"DA3!IsKeyDown"));
   if(i->target==0x100528e0)wr32(i->slot,x86_thunk(is_key_up,"DA3!IsKeyUp"));
   if(!strcmp(i->name,"kernel32.dll!QueryPerformanceCounter"))wr32(i->slot,x86_thunk(engine_clock,"DA3!EngineClock"));
+  if(i->target==0x10053f40)wr32(i->slot,x86_thunk(send_single,"DA3!SendMessageSingle"));
+  if(i->target==0x10053fc0)wr32(i->slot,x86_thunk(send_broadcast,"DA3!SendMessageBroadcast"));
+  if(i->slot==0x412144)wr32(i->slot,x86_thunk(fill_table,"DA3!FillTable"));
+  if(i->slot==0x412154)wr32(i->slot,x86_thunk(fill_bazooka,"DA3!FillBazooka"));
   if(i->slot==0x412310)wr32(i->slot,x86_thunk(peek_message,"DA3!PeekMessage"));
  }
 }
@@ -77,6 +81,21 @@ static void set_mute(int choice,int at_start){
  atomic_store(&muted,env?atoi(env)!=0:choice);volume_changed();
 }
 
+static void cheat_guns(int choice,int at_start){atomic_store(cheats+CHEAT_GUNS,choice);}
+static void cheat_health(int choice,int at_start){atomic_store(cheats+CHEAT_HEALTH,choice);}
+static void cheat_kill(int choice,int at_start){atomic_store(cheats+CHEAT_KILL,choice);}
+static void cheat_farts(int choice,int at_start){atomic_store(cheats+CHEAT_FARTS,choice);}
+static const char*const off_on[]={"Off","On"},*const off_on_values[]={"0","1"};
+#define CHEAT(label_,help_,where_,key_,apply_) {.page="Cheats",.label=label_,.help=help_,.where=where_,.choices=off_on,.n=2,.key=key_,.values=off_on_values,.apply=apply_}
+static const OverlayOption cheat_rows[CHEATS]={
+ CHEAT("Unlock All Guns","Every gun in the cabinet, the bow and the bazooka. The trophy wall fills up too, but only while this is on. Your saved trophies stay as they are.","The cabin: at once.","cheat_guns",cheat_guns),
+ CHEAT("Bambo Can't Die","Hunters still shoot and still hit. Bambo just doesn't mind.","Hunts: at once.","cheat_health",cheat_health),
+ CHEAT("One-Shot Kills","Any hit finishes the hunter, whatever the gun.","Hunts: at once.","cheat_kill",cheat_kill),
+ CHEAT("Endless Farts","Nine of each kind, always. No berries needed.","Hunts: at once.","cheat_farts",cheat_farts),
+};
+// The kit gives the table one row for each line of the controls: these lines make room for the cheats.
+#define CHEAT_ROW "Cheat"
+
 static void menu_setup(void){
  static const char*const controls[][3]={
   {"Walk","Arrow keys","Left and Right turn in the cabin. In a hunt the mouse turns."},
@@ -89,8 +108,12 @@ static void menu_setup(void){
   {"Back to the Cabin","Delete","Press it again in the cabin to go on with the hunt."},
   {"Pause or Quit","Esc","Also skips a video."},
   {"Frame Rate","F","The game's own counter."},
+  {CHEAT_ROW,"",""},{CHEAT_ROW,"",""},{CHEAT_ROW,"",""},{CHEAT_ROW,"",""},
  };
- static const char*const about[]={"The original Windows game, translated to run on Apple Silicon with the NFS Classics PC kit.",NULL};
+ static const char*const about[]={
+  "The original Windows game, translated to run on Apple Silicon. By PatrickWalshCreates.",
+  "Built with the original NFS Classics for Apple Silicon project by Oleksandr Kostenko (sanyokkua),",
+  "with inspiration from my father and guidance from a very helpful AI.",NULL};
  host_controls_info(controls,sizeof controls/sizeof*controls);host_set_about(about);
 }
 static void menu_rows(void){
@@ -116,8 +139,15 @@ static void menu_rows(void){
  }
  if(first<0||spare<first)x86_fatal("settings menu rows");
  memmove(rows+first+1,rows+first,(spare-first)*sizeof*rows);rows[first]=walking;
+ // The cheats get a page of their own, after the controls.
+ int kept=0,end=0;
+ for(int i=0;i<n;i++)if(strcmp(rows[i].label,CHEAT_ROW)){rows[kept++]=rows[i];if(!strcmp(rows[i].page,"Controls"))end=kept;}
+ if(n-kept!=CHEATS)x86_fatal("cheat rows");
+ memmove(rows+end+CHEATS,rows+end,(kept-end)*sizeof*rows);memcpy(rows+end,cheat_rows,sizeof cheat_rows);
 }
 bool SDL_Init(uint32_t flags){
  menu_rows();overlay_settings_load();
+ const char*test=getenv("DA3_CHEATS"); // for tests: 1000 is the first cheat alone
+ for(int i=0;test&&i<CHEATS&&test[i];i++)atomic_store(cheats+i,test[i]=='1');
  return ((bool(*)(uint32_t))dlsym(RTLD_NEXT,"SDL_Init"))(flags);
 }

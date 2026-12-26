@@ -219,6 +219,12 @@ struct Controls: View {
     static let shared = AppDelegate()
     var game: Game!
     func applicationShouldTerminateAfterLastWindowClosed(_ app: NSApplication) -> Bool { game.phase != .playing }
+    @objc func about(_ sender: Any?) {
+        let text = "By PatrickWalshCreates. Built with the original NFS Classics for Apple Silicon project by Oleksandr Kostenko (sanyokkua), with inspiration from my father and guidance from a very helpful AI."
+        let style = NSMutableParagraphStyle(); style.alignment = .center
+        NSApp.orderFrontStandardAboutPanel(options: [.credits: NSAttributedString(string: text, attributes: [
+            .font: NSFont.systemFont(ofSize: NSFont.smallSystemFontSize), .foregroundColor: NSColor.labelColor, .paragraphStyle: style])])
+    }
     func applicationWillTerminate(_ note: Notification) { if game.phase == .building { game.cancel() } }
     func application(_ app: NSApplication, open urls: [URL]) { if let disc = urls.first { game.build(from: disc) } }
 }
@@ -271,7 +277,7 @@ struct Controls: View {
         items.forEach(menu.addItem); item.submenu = menu; bar.addItem(item)
     }
     submenu("Deer Avenger 3D", [
-        NSMenuItem(title: "About Deer Avenger 3D", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: ""), .separator(),
+        NSMenuItem(title: "About Deer Avenger 3D", action: #selector(AppDelegate.about(_:)), keyEquivalent: ""), .separator(),
         NSMenuItem(title: "Hide Deer Avenger 3D", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h"),
         NSMenuItem(title: "Quit Deer Avenger 3D", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")])
     submenu("Edit", [NSMenuItem(title: "Cut", action: #selector(NSText.cut(_:)), keyEquivalent: "x"),
