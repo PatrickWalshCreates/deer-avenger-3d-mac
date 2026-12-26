@@ -14,10 +14,13 @@ extern char*port_strcasestr(const char*,const char*);
 extern unsigned port_alarm(unsigned seconds);         // ends the process, as an unhandled SIGALRM does
 extern void crash_install(const char*launcher),crash_stack(void);
 extern void*port_sdl(const char*name);
+extern int port_cores(void);
 // pointer.h and menu.h define some SDL functions themselves, for the kit to call. This finds SDL's own.
 #define SDL_REAL(name) port_sdl(name)
 #else
 #include <dlfcn.h>
 #include <mach-o/dyld.h>
+#include <unistd.h>
+static int port_cores(void){return sysconf(_SC_NPROCESSORS_ONLN);}
 #define SDL_REAL(name) dlsym(RTLD_NEXT,name)
 #endif

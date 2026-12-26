@@ -32,7 +32,9 @@ static float depth[HEIGHT][WIDTH];
 static unsigned char rgb[HEIGHT][WIDTH][3];
 #include "light.h"
 // Flags as in IDirect3DViewport2::Clear: 1 fills with the background material, 2 resets the depth.
+static void finish_triangles(void); // bands.h
 static void clear_frame(unsigned flags,unsigned count,unsigned rects){
+ finish_triangles();
  simd_float3 color=background?simd_clamp(vec3(DESC(background)+4),0.f,1.f)*255:0;
  int r[4]={0,0,WIDTH,HEIGHT};if(count==1&&rects)memcpy(r,M+rects,16);
  for(int i=0;i<4;i++){int limit=i&1?HEIGHT:WIDTH;r[i]=r[i]<0?0:r[i]>limit?limit:r[i];}
@@ -45,19 +47,32 @@ static void clear_frame(unsigned flags,unsigned count,unsigned rects){
 static uint32_t shown[HEIGHT][WIDTH]; // the last presented frame
 extern unsigned sound_command(unsigned,const char*,int,float,int,int);
 static void menu_pause(void); // menu.h
+// How many refreshes of the screen each frame lasts at this rate, or 0 if they don't fit. Then a timer has to do, and now
+// and then a frame shows twice or not at all. The Mac's kit can't tell, but its screens refresh often enough to hide that.
+static int screen_fits(int rate){
+#ifdef _WIN32
+ double hz=host_refresh_hz();int n=(int)(hz/rate+.5);
+ if(n>0&&fabs(hz/n-rate)<rate*.05)return n;
+#endif
+ return 0;
+}
 static void present(void){
  if(!draws)return;
+ finish_triangles();
  for(int y=0;y<HEIGHT;y++)for(int x=0;x<WIDTH;x++){
  unsigned char*p=rgb[y][x];shown[y][x]=p[0]|(p[1]<<8)|(p[2]<<16)|0xff000000u;
  }
- static uint64_t previous;
- const char *cap=getenv("DA3_FPS");
- if(cap&&atoi(cap)>0){
- uint64_t interval=1000000000ull/atoi(cap),now=host_ticks_ns();
- if(previous&&now-previous<interval)host_sleep_ns(interval-(now-previous));
- previous=host_ticks_ns();
+ int cap=getenv("DA3_FPS")?atoi(getenv("DA3_FPS")):0,refreshes=cap>0?screen_fits(cap):0;
+ if(cap>0&&!refreshes){
+  // From one due time to the next, so sleeping a little too long doesn't add up.
+  static uint64_t due;uint64_t interval=1000000000ull/cap,now=host_ticks_ns();
+  if(now<due)host_sleep_ns(due-now);
+  due=(now>due+interval?now:due)+interval;
  }
  host_present_rgba(&shown[0][0],WIDTH,HEIGHT,WIDTH,4.f/3);
+#ifdef _WIN32
+ if(refreshes)host_wait_refreshes(refreshes);
+#endif
  ++frames;if(frames==400&&getenv("DA3_SELFTEST")&&!strcmp(getenv("DA3_SELFTEST"),"late crash"))*(volatile int*)8=0;
  pointer_frame();sound_command(0,NULL,12,0,0,0);menu_pause();
  if(getenv("INPUT_TRACE")&&frames%10==0){extern void win32_cursor(int*,int*,uint32_t*);int x,y;unsigned b;win32_cursor(&x,&y,&b);fprintf(stderr,"[mouse] frame %u xy=%d,%d buttons=%x CK=%x\n",frames,x,y,b,rd32(0x100ed6d4));}
@@ -70,6 +85,7 @@ static void present(void){
  draws=triangles=pixels=0;clear_frame(3,0,0);cleared=0;
 }
 #include "raster.h"
+#include "bands.h"
 // Each vertex of a draw call is transformed and lit once, however many triangles share it.
 static Vertex cooked[65536];
 static unsigned char is_cooked[65536];

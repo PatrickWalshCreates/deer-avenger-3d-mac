@@ -14,6 +14,7 @@ static unsigned surface(unsigned src){
 static void blit(unsigned dest,unsigned src,unsigned rect,unsigned flags){
  unsigned d=DESC(src),base=rd32(d+36),w=rd32(d+12),h=rd32(d+8),bytes=rd32(d+84)/8;
  if(!draws||!base||!w||!h||(bytes!=2&&bytes!=4))return;
+ finish_triangles();
  int target[]={0,0,WIDTH,HEIGHT},source[]={0,0,w,h};
  if(dest)memcpy(target,M+dest,16);
  pointer_blit(target,flags);

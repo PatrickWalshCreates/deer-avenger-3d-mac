@@ -20,6 +20,7 @@ char*port_strcasestr(const char*s,const char*find){
  size_t n=strlen(find);
  for(;;s++){if(!_strnicmp(s,find,n))return (char*)s;if(!*s)return NULL;}
 }
+int port_cores(void){SYSTEM_INFO i;GetSystemInfo(&i);return i.dwNumberOfProcessors;}
 _Noreturn void port_exit(int code){fflush(NULL);TerminateProcess(GetCurrentProcess(),code);for(;;)Sleep(INFINITE);}
 static DWORD WINAPI ring(void*ms){
  Sleep((DWORD)(ULONG_PTR)ms);static const char note[]="\n[alarm] out of time\n";_write(2,note,sizeof note-1);
