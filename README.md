@@ -15,27 +15,32 @@ This is an unofficial fan project. **It contains no game files.** You need an IS
 
 You need an Apple Silicon Mac, macOS 15 or later, and 1.5 GB of free space while building. The finished game takes about 290 MB. It has been tested on one Mac so far, so reports from others are welcome.
 
+### Updating
+
+Replace the app with the new one, open it, click **Update from Disc Image…** and select your ISO again. Your saves and settings are kept.
+
 ## Controls
 
 | Where | Input | Action |
 | --- | --- | --- |
 | Cabin | Arrow keys | Walk and turn; Down steps back |
 | Cabin | Click | Use the calendar, weapon rack, TV or Hunt door |
+| Hunt | Click the crosshair icon | Take aim |
 | Hunt | Mouse, click | Aim, fire |
-| Hunt | Arrow keys | Move |
-| Hunt | Right-click | Switch view |
+| Hunt | Arrow keys | Run; hold Shift to slow down |
+| Hunt | Right-click | While aiming: the scope, if the gun has one, then stop aiming |
 | Hunt | C, L | Call, lure |
 | Hunt | 1, 2, 3 | Tracking, magnet and atomic fart |
 | Hunt | Delete | Back to the cabin, or keep playing |
+| Anywhere | F1 | Settings: picture, sound, walking speed, keys. The game waits while it is open |
 | Anywhere | Esc | Skip a video, or ask to quit |
 
 ## What works, and what doesn't yet
 
-The cabin, changing seasons, hunting, sound, saving, the logo, intro and outro videos and the credits on the TV work. The original engine and game logic run unchanged.
+The cabin, changing seasons, hunting, sound, saving, the logo, intro and outro videos and the credits on the TV work. The original engine and game logic run unchanged, except that Bambo runs unless you hold Shift. For the original way, press F1 and set **Controls → Walking Speed** to **Slow**.
 
-- The picture is the original 640 × 480, scaled up. Lighting and some blending are incomplete.
-- Some on-screen text is missing.
-- Not every hunt, weapon and season has been played through. If the game stops, the launcher shows the reason and keeps the log.
+- The picture is the original 640 × 480, scaled up.
+- Not every hunt, weapon and season has been played through. If the game stops, the launcher opens again with the reason and keeps the log.
 
 When you report a problem, attach `last-crash.log` from **More → Show Logs**. Please don't post game files.
 

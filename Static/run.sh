@@ -11,7 +11,8 @@ if [[ ! -e "$S/tables.o" || Static/pack.py -nt "$S/tables.o" || work/recomp/cove
 fi
 clang -O2 -I"$KIT/overlay" -I"$KIT/runtime/win32" -I"$S" -g -c Static/main.c -o "$S/main.o"
 clang -O2 -fobjc-arc -c Static/audio.m -o "$S/audio.o"
-clang++ "$S/audio.o" -framework AVFoundation "$S/main.o" "$S/tables.o" "${OBJECTS:-work/recomp}"/{game,mod_*}_[0-9][0-9].o "$KIT/lib/libpc_runtime.a" "$KIT"/Frameworks/*.dylib -Wl,-rpath,"$KIT/Frameworks" -framework Cocoa -framework Metal -framework QuartzCore -o "$S/engine"
+clang -O2 -c Static/text.c -o "$S/text.o"
+clang++ "$S/audio.o" "$S/text.o" -framework AVFoundation "$S/main.o" "$S/tables.o" "${OBJECTS:-work/recomp}"/{game,mod_*}_[0-9][0-9].o "$KIT/lib/libpc_runtime.a" "$KIT"/Frameworks/*.dylib -Wl,-rpath,"$KIT/Frameworks" -framework Cocoa -framework Metal -framework QuartzCore -o "$S/engine"
 if [[ "${1:-}" == --build ]]; then exit 0;fi
 ulimit -c 0
 "$S/engine" > "$S/log" 2>&1 || { tail -10 "$S/log"; exit 1; }

@@ -79,6 +79,7 @@ import SwiftUI
 
     func build(from disc: URL) {
         guard phase != .building, phase != .playing else { return }
+        guard running == nil else { problem = "Quit the game first, then update it."; return }
         problem = nil
         let forced = ProcessInfo.processInfo.environment["DA3_TEST_NO_TOOLS"] != nil
         Task {
@@ -156,27 +157,45 @@ import SwiftUI
     func play(_ settings: Settings) {
         guard phase == .ready else { return }
         problem = nil
+        if let running { running.activate(); NSApp.terminate(nil); return }
         let p = Process()
         p.executableURL = Self.app.appendingPathComponent("Contents/MacOS/Bambo")
         var environment = ProcessInfo.processInfo.environment
         environment.merge(settings.environment) { $1 }
+        environment["DA3_LAUNCHER"] = Bundle.main.executablePath // reopened with --crashed (Static/crash.h)
         p.environment = environment
         p.standardInput = FileHandle.nullDevice; p.standardOutput = FileHandle.nullDevice; p.standardError = FileHandle.nullDevice
         let began = Date()
         p.terminationHandler = { done in
-            let crashed = done.terminationReason == .uncaughtSignal
-            Task { @MainActor in self.stopped(crashed, began) }
+            let failed = done.terminationReason == .uncaughtSignal || done.terminationStatus == 2 // 2: could not set up
+            Task { @MainActor in self.stopped(failed, began) }
         }
         do { try p.run() } catch { problem = "The game couldn’t start: \(error.localizedDescription)"; return }
         worker = p; phase = .playing
         NSApp.yieldActivation(toApplicationWithBundleIdentifier: "deeravenger3dmac.game")
         NSApp.hide(nil)
+        // From here on the game looks after itself. The wait is for one that can't even start.
+        // A game from an earlier version can't reopen the launcher, so stay for that one.
+        if !outdated { Task { try? await Task.sleep(for: .seconds(3)); if phase == .playing { leave() } } }
     }
 
-    private func stopped(_ crashed: Bool, _ began: Date) {
-        worker = nil; phase = .ready
+    private func leave() { trace("closed"); NSApp.terminate(nil) }
+
+    private func stopped(_ failed: Bool, _ began: Date) {
+        worker = nil
+        guard failed else { leave(); return }
+        phase = .ready
         NSApp.unhide(nil); NSApp.activate()
-        guard crashed else { return }
+        explainCrash(since: began)
+    }
+
+    /// The game of this player, if it is open. The launcher closes when a game starts, but can be opened again.
+    private var running: NSRunningApplication? {
+        NSRunningApplication.runningApplications(withBundleIdentifier: "deeravenger3dmac.game")
+            .first { $0.bundleURL?.resolvingSymlinksInPath().path == Self.app.resolvingSymlinksInPath().path }
+    }
+
+    func explainCrash(since began: Date = .distantPast) {
         // The next start replaces game.log, so keep this one.
         let log = Self.logs.appendingPathComponent("game.log"), kept = Self.logs.appendingPathComponent("last-crash.log")
         var reason: String?

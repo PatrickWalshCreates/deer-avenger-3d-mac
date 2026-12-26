@@ -1,4 +1,3 @@
-#define DESC(p) ((p)+260)
 static unsigned surface(unsigned src){
  unsigned s=object("Surface"),d=DESC(s);
  memset(M+d,0,108);if(src)memcpy(M+d,M+src,108);

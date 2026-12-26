@@ -111,7 +111,7 @@ def main(resources, iso, build, app, picture):
         cwd=build, env={**os.environ, 'KIT': str(build)})
 
     sources = [(f, ['-fwrapv', '-fno-strict-aliasing']) for f in recomp.glob('*_[0-9][0-9].c')]
-    sources += [(static / 'tables.c', []), (port / 'main.c', ['-DGAME_TITLE="Deer Avenger 3D"']), (port / 'audio.m', ['-fobjc-arc'])]
+    sources += [(static / 'tables.c', []), (port / 'main.c', ['-DGAME_TITLE="Deer Avenger 3D"']), (port / 'audio.m', ['-fobjc-arc']), (port / 'text.c', [])]
     sources.sort(key=lambda s: -s[0].stat().st_size)
     def compile_(source):
         file, extra = source

@@ -28,6 +28,7 @@ static unsigned platform(const char*n){
  F("kernel32.dll!LocalReAlloc")return x86_thunk(realloc_local,n);
  // The kit answers these two with the wrong stack size, which silently loses the caller's registers.
  if(!strcmp(n,"gdi32.dll!StretchBlt")||!strcmp(n,"gdi32.dll!SetStretchBltMode"))return x86_thunk(win,n);
+ if(!strcmp(n,"gdi32.dll!GetDeviceCaps"))return x86_thunk(win,n);
  if(is_legacy(n)&&!win32_import_implemented(n))return x86_thunk(legacy,n);
  if((!strncmp(n,"kernel32.",9)||!strncmp(n,"user32.",7)||!strncmp(n,"ole32.",6)||!strncmp(n,"gdi32.",6))&&!win32_import_implemented(n))return x86_thunk(win,n);
  return 0;

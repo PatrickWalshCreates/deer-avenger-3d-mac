@@ -1,3 +1,4 @@
+// Transforms, frame buffer and draw calls of the software Direct3D device.
 #include <simd/simd.h>
 #include "pointer.h"
 static simd_float4x4 transforms[4];
@@ -25,15 +26,25 @@ static void transform_vertices(unsigned count,unsigned d,unsigned off){
 #define WIDTH 640
 #define HEIGHT 480
 static float bounds[6];
-static float diffuse[4];
 static unsigned state[256],draws,triangles,frames,pixels;
+static int cleared; // since the last presented frame
 static float depth[HEIGHT][WIDTH];
 static unsigned char rgb[HEIGHT][WIDTH][3];
-static void clear_frame(void){
- memset(rgb,0,sizeof rgb);
- for(int y=0;y<HEIGHT;y++)for(int x=0;x<WIDTH;x++)depth[y][x]=1.001;
+#include "light.h"
+// Flags as in IDirect3DViewport2::Clear: 1 fills with the background material, 2 resets the depth.
+static void clear_frame(unsigned flags,unsigned count,unsigned rects){
+ simd_float3 color=background?simd_clamp(vec3(DESC(background)+4),0.f,1.f)*255:0;
+ int r[4]={0,0,WIDTH,HEIGHT};if(count==1&&rects)memcpy(r,M+rects,16);
+ for(int i=0;i<4;i++){int limit=i&1?HEIGHT:WIDTH;r[i]=r[i]<0?0:r[i]>limit?limit:r[i];}
+ for(int y=r[1];y<r[3];y++)for(int x=r[0];x<r[2];x++){
+  if(flags&1)for(int i=0;i<3;i++)rgb[y][x][i]=color[i];
+  if(flags&2)depth[y][x]=1.001;
+ }
+ cleared=1;
 }
 static uint32_t shown[HEIGHT][WIDTH]; // the last presented frame
+extern unsigned sound_command(unsigned,const char*,int,float,int,int);
+static void menu_pause(void); // menu.h
 static void present(void){
  if(!draws)return;
  for(int y=0;y<HEIGHT;y++)for(int x=0;x<WIDTH;x++){
@@ -47,7 +58,7 @@ static void present(void){
  previous=host_ticks_ns();
  }
  host_present_rgba(&shown[0][0],WIDTH,HEIGHT,WIDTH,4.f/3);
- ++frames;pointer_frame();
+ ++frames;pointer_frame();sound_command(0,NULL,12,0,0,0);menu_pause();
  if(getenv("INPUT_TRACE")&&frames%10==0){extern void win32_cursor(int*,int*,uint32_t*);int x,y;unsigned b;win32_cursor(&x,&y,&b);fprintf(stderr,"[mouse] frame %u xy=%d,%d buttons=%x CK=%x\n",frames,x,y,b,rd32(0x100ed6d4));}
  if(getenv("INPUT_TRACE")&&frames%10==0)fprintf(stderr,"[input] %u W=%d up=%d events=%u code=%x value=%x stateW=%u stateUp=%u\n",frames,host_key_down(87),host_key_down(38),rd32(0x100ed7a0),rd32(0x100ed700),rd32(0x100ed704),M[0x100ed1d4+17],M[0x100ed1d4+200]);
  if(frames<=3||frames%60==0)fprintf(stderr,"[frame %u] %u draws %u triangles %u pixels viewport %ux%u\n",frames,draws,triangles,pixels,viewport[3],viewport[4]);
@@ -55,80 +66,60 @@ static void present(void){
  FILE*f=fopen("work/static/frame.ppm","wb");if(!f)x86_fatal("frame output");
  fprintf(f,"P6\n%d %d\n255\n",WIDTH,HEIGHT);fwrite(rgb,1,sizeof rgb,f);fclose(f);
  fprintf(stderr,"[snapshot] frame=%u draws=%u triangles=%u pixels=%u\n",frames,draws,triangles,pixels);exit(pixels?0:2);}
- draws=triangles=pixels=0;clear_frame();
+ draws=triangles=pixels=0;clear_frame(3,0,0);cleared=0;
 }
-typedef struct {simd_float4 p;float u,v;} Vertex;
-static Vertex vertex(unsigned addr,unsigned type){
- simd_float4 p;
- if(type==3)memcpy(&p,M+addr,16);else p=project(addr);
- return (Vertex){p,rdf32(addr+24),rdf32(addr+28)};
+#include "raster.h"
+// Each vertex of a draw call is transformed and lit once, however many triangles share it.
+static Vertex cooked[65536];
+static unsigned char is_cooked[65536];
+static const Vertex*cook(unsigned base,unsigned index,unsigned type){
+ Vertex*v=&cooked[index];
+ if(is_cooked[index])return v;
+ is_cooked[index]=1;
+ unsigned p=base+index*32;
+ v->uv=(simd_float4){rdf32(p+24),rdf32(p+28),0,1};
+ if(type==1&&lighting.lit){
+  simd_float4 at={rdf32(p),rdf32(p+4),rdf32(p+8),1};simd_float3 n=vec3(p+12);
+  light_vertex(simd_mul(transforms[1],at).xyz,simd_mul(transforms[1],simd_make_float4(n,0)).xyz,&v->color,&v->specular);
+ }else if(type==1){v->color=1;v->specular=0;}
+ else{v->color=packed(rd32(p+16));v->specular=packed(rd32(p+20));}
+ if(type==3)memcpy(&v->p,M+p,16);else v->p=project(p);
+ return v;
 }
-static unsigned channel(unsigned pixel,unsigned mask){
- if(!mask)return 255;
- unsigned shift=__builtin_ctz(mask);
- return ((pixel&mask)>>shift)*255/(mask>>shift);
-}
-static void triangle(Vertex a,Vertex b,Vertex c){
- triangles++;
- if(a.p.w<=0||b.p.w<=0||c.p.w<=0)return;
- simd_float4 ab=b.p-a.p,ac=c.p-a.p;
- float area=ab.x*ac.y-ac.x*ab.y;
- if(!isfinite(area)||fabsf(area)<1e-5f)return;
- int left=fmaxf(0,fminf(WIDTH,fminf(a.p.x,fminf(b.p.x,c.p.x))));
- int top=fmaxf(0,fminf(HEIGHT,fminf(a.p.y,fminf(b.p.y,c.p.y))));
- float right=fminf(WIDTH,fmaxf(a.p.x,fmaxf(b.p.x,c.p.x)));
- float bottom=fminf(HEIGHT,fmaxf(a.p.y,fmaxf(b.p.y,c.p.y)));
- unsigned d=state[1]+260,tex=state[1]?rd32(d+36):0;
- for(int y=top;y<bottom;y++)for(int x=left;x<right;x++){
- float dx=x+.5f-a.p.x,dy=y+.5f-a.p.y;
- float j=(dx*ac.y-dy*ac.x)/area,k=(dy*ab.x-dx*ab.y)/area,i=1-j-k;
- if(i<0||j<0||k<0)continue;
- float z=a.p.z+ab.z*j+ac.z*k;
- if(z<0||z>1||(state[7]&&z>depth[y][x]))continue;
- unsigned char*dst=rgb[y][x];
- if(tex){
- float w=i*a.p.w+j*b.p.w+k*c.p.w;
- float u=(a.u*i+b.u*j+c.u*k)/w,v=(a.v*i+b.v*j+c.v*k)/w;
- if(!isfinite(u)||!isfinite(v))continue;
- unsigned tx=(u-floorf(u))*rd32(d+12),ty=(v-floorf(v))*rd32(d+8);
- unsigned bytes=rd32(d+84)/8,ptr=tex+ty*rd32(d+16)+tx*bytes;
- unsigned col=bytes==4?rd32(ptr):rd16(ptr),alpha=channel(col,rd32(d+100));
- if(state[41]&&col>=rd32(d+64)&&col<=rd32(d+68))continue;
- if(alpha<128)continue;
- for(int ch=0;ch<3;ch++)dst[ch]=channel(col,rd32(d+88+4*ch));
- }else{float a=state[27]?diffuse[3]:1;if(a<=0)continue;for(int ch=0;ch<3;ch++)dst[ch]=(1-a)*dst[ch]+a*255*diffuse[ch];}
- if(state[7]&&state[14])depth[y][x]=z;pixels++;
- }
+static Vertex between(Vertex a,Vertex b,float t){
+ return (Vertex){a.p+(b.p-a.p)*t,a.uv+(b.uv-a.uv)*t,a.color+(b.color-a.color)*t,a.specular+(b.specular-a.specular)*t};
 }
 static void geometry(X86*c,int indexed){
- if(!draws)clear_frame();
+ if(!draws&&!cleared)clear_frame(3,0,0);
  draws++;
  unsigned count=indexed?ARG(6):ARG(4),indices=indexed?ARG(5):0;
- if(B<4||B>6)return;
+ if(B<4||B>6||C<1||C>3||ARG(4)>65536)return;
+ const Texture*t=state[RS_TEXTURE]?texture(state[RS_TEXTURE]):NULL;
+ memset(is_cooked,0,ARG(4));
+ if(C==1)prepare_lighting();
  for(unsigned i=2;i<count;i+=B==4?3:1){
- Vertex v[3];
- for(int j=0;j<3;j++){
- unsigned idx=B==6&&!j?0:i-2+j;
- if(indexed)idx=rd16(indices+2*idx);
- if(idx>=ARG(4))x86_fatal("invalid vertex");
- v[j]=vertex(ARG(3)+idx*32,C);
- }
- Vertex poly[4];int size=0;
- for(int a=0;a<3;a++){
- Vertex from=v[a],to=v[(a+1)%3];
- if(C==3||from.p.z>=0)poly[size++]=from;
- if(C!=3&&(from.p.z>=0)!=(to.p.z>=0)){
- float t=from.p.z/(from.p.z-to.p.z);
- poly[size++]=(Vertex){from.p+(to.p-from.p)*t,from.u+t*(to.u-from.u),from.v+t*(to.v-from.v)};
- }
- }
- for(int j=0;j<size;j++){
- if(C!=3)poly[j].p=screen(poly[j].p);
- simd_float4 s=poly[j].p;
- for(int k=0;k<3;k++){float limit=k==0?WIDTH:k==1?HEIGHT:1.f;float value=fminf(limit,fmaxf(0,s[k]));
- bounds[2*k]=fminf(bounds[2*k],value);bounds[2*k+1]=fmaxf(bounds[2*k+1],value);}
- poly[j].u*=poly[j].p.w;poly[j].v*=poly[j].p.w;
- }
- for(int j=2;j<size;j++)triangle(poly[0],poly[j-1],poly[j]);
+  Vertex v[3];
+  for(int j=0;j<3;j++){
+   unsigned idx=B==6&&!j?0:i-2+j;
+   if(B==5&&(i&1)&&j)idx=i-2+3-j; // every other triangle of a strip is wound the other way
+   if(indexed)idx=rd16(indices+2*idx);
+   if(idx>=ARG(4))x86_fatal("invalid vertex");
+   v[j]=*cook(ARG(3),idx,C);
+  }
+  if(state[RS_SHADE]==1)for(int j=1;j<3;j++){v[j].color=v[0].color;v[j].specular=v[0].specular;}
+  Vertex poly[4];int size=0;
+  for(int a=0;a<3;a++){
+   Vertex from=v[a],to=v[(a+1)%3];
+   if(C==3||from.p.z>=0)poly[size++]=from;
+   if(C!=3&&(from.p.z>=0)!=(to.p.z>=0))poly[size++]=between(from,to,from.p.z/(from.p.z-to.p.z));
+  }
+  for(int j=0;j<size;j++){
+   if(C!=3)poly[j].p=screen(poly[j].p);
+   simd_float4 s=poly[j].p;
+   for(int k=0;k<3;k++){float limit=k==0?WIDTH:k==1?HEIGHT:1.f;float value=fminf(limit,fmaxf(0,s[k]));
+    bounds[2*k]=fminf(bounds[2*k],value);bounds[2*k+1]=fmaxf(bounds[2*k+1],value);}
+   poly[j].uv*=s.w;poly[j].color*=s.w;poly[j].specular*=s.w;
+  }
+  for(int j=2;j<size;j++)triangle(poly[0],poly[j-1],poly[j],t);
  }
 }

@@ -1,4 +1,9 @@
+#include "text.h"
 // gdi.h
+static unsigned create_font(int height,int weight,int italic,const char*face),set_text(unsigned dc,int what,unsigned value),swap_color(unsigned c);
+static void fill_rect(unsigned dc,const int*r,unsigned color),text_out(unsigned dc,int x,int y,const char*s,int len,const int*clip);
+static TextSize measure(unsigned dc,const char*s,int len);
+static int draw_text(unsigned dc,const char*s,int len,unsigned rect,unsigned flags);
 static unsigned load_bitmap(unsigned module,unsigned id),create_dc(void),select_object(unsigned dc,unsigned object);
 static unsigned create_dib(unsigned info,unsigned pixels_out);
 static void delete_dc(unsigned dc),delete_object(unsigned object),stretch_blt(unsigned dc,int x,int y,int w,int h,unsigned from,int sx,int sy,int sw,int sh,unsigned rop);
@@ -112,21 +117,23 @@ static void win(X86*c){
  F("StretchBlt"){stretch_blt(A,B,C,ARG(3),ARG(4),ARG(5),ARG(6),ARG(7),ARG(8),ARG(9),ARG(10));W(11,1);}
  F("SetStretchBltMode")W(2,1);
  F("DeleteDC"){delete_dc(A);W(1,1);}
- F("SetBkMode")W(2,1);
- F("SetTextColor")W(2,0);
- F("TextOutA")W(5,1);
+ F("SetBkMode")W(2,set_text(A,2,B));
+ F("SetTextColor")W(2,set_text(A,0,B));
+ F("TextOutA"){text_out(A,B,C,S(3),ARG(4),NULL);W(5,1);}
  F("CreateDIBSection")W(6,create_dib(B,ARG(3)));
  F("CreateCompatibleDC")W(1,create_dc());
  F("SelectObject")W(2,select_object(A,B));
- F("CreateFontA")W(14,0x5203);
- F("CreateFontIndirectA")W(1,0x5203);
- F("GetTextExtentPoint32A"){wr32(ARG(3),8*C);wr32(ARG(3)+4,16);W(4,1);}
- F("SetBkColor")W(2,0);
- F("GetTextMetricsA"){memset(M+B,0,56);wr32(B,16);wr32(B+4,12);wr32(B+8,4);wr32(B+20,8);wr32(B+24,12);W(2,1);}
- F("CreateSolidBrush")W(1,0x5204);
- F("FillRect")W(3,1);
+ F("CreateFontA")W(14,create_font(A,ARG(4),ARG(5),ARG(13)?S(13):""));
+ F("CreateFontIndirectA")W(1,create_font(rd32(A),rd32(A+16),M[A+20],gstr(A+28)));
+ F("GetTextExtentPoint32A"){TextSize t=measure(A,S(1),C);wr32(ARG(3),t.width);wr32(ARG(3)+4,t.height);W(4,1);}
+ F("SetBkColor")W(2,set_text(A,1,B));
+ F("GetTextMetricsA"){TextSize t=measure(A,"x",1),wide=measure(A,"W",1);memset(M+B,0,56);wr32(B,t.height);wr32(B+4,t.ascent);wr32(B+8,t.height-t.ascent);wr32(B+20,t.width);wr32(B+24,wide.width);W(2,1);}
+ F("CreateSolidBrush")W(1,0x1000000|(A&0xffffff));
+ F("FillRect"){int r[4];memcpy(r,M+B,16);if(C>>24==1)fill_rect(A,r,swap_color(C));W(3,1);}
  F("PatBlt")W(6,1);
- F("DrawTextA")W(5,16);
+ F("DrawTextA")W(5,draw_text(A,S(1),C,ARG(3),ARG(4)));
+ // Dots per inch: the engine sizes its fonts with it, and the kit answers 0.
+ F("GetDeviceCaps"){if(B==88||B==90)W(2,96);unsigned a[]={A,B};W(2,x86_callback(c,win32_import("gdi32.dll!GetDeviceCaps"),2,a));}
  F("SetTextAlign")W(2,0);
  F("GetExitCodeThread"){unsigned args[]={A,0};unsigned status=x86_callback(c,win32_import("kernel32.dll!WaitForSingleObject"),2,args);wr32(B,status==258?259:0);W(2,status!=UINT32_MAX);}
  F("WindowFromPoint")W(2,win32_main_hwnd);

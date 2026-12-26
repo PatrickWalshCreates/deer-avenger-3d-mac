@@ -4,7 +4,7 @@ static void com(X86*c);
 static unsigned object(const char*kind){
  static struct {const char* name;unsigned table;} cache[32];
  static unsigned used;
- unsigned p=x86_alloc(368,4);
+ unsigned p=x86_alloc(OBJECT_SIZE,4);wr32(p+OBJECT_VERSION,0);
  for(unsigned i=0;i<used;i++)if(!strcmp(kind,cache[i].name)){wr32(p,cache[i].table);return p;}
  if(used>=32)x86_fatal("vtable capacity");
  unsigned table=x86_alloc(256,4);wr32(p,table);cache[used].name=kind;cache[used++].table=table;
@@ -62,8 +62,8 @@ static void com(X86*c){
  memset(M+p,0,108);wr32(p,108);wr32(p+4,0x1000);wr32(p+72,32);wr32(p+76,i?65:64);wr32(p+84,i==3?32:16);memcpy(M+p+88,masks[i],16);
  if(!x86_callback(c,cb,2,a))break;}
  x86_free(p);W(3,0);}
- F("Surface/25"){unsigned d=DESC(A);if(!rd32(d+36))wr32(d+36,x86_alloc(rd32(d+8)*rd32(d+16),16));memcpy(M+C,M+d,108);W(5,0);}
- F("Surface/32")W(2,0);
+ F("Surface/25"){unsigned d=DESC(A);if(!rd32(d+36))wr32(d+36,x86_alloc(rd32(d+8)*rd32(d+16),16));wr32(A+OBJECT_VERSION,rd32(A+OBJECT_VERSION)+1);memcpy(M+C,M+d,108);W(5,0);}
+ F("Surface/32"){wr32(A+OBJECT_VERSION,rd32(A+OBJECT_VERSION)+1);W(2,0);}
  F("Surface/3"){if(C>=0x21000000){wr32(C,A);W(3,0);}W(2,0);}
  F("Surface/24")W(1,0);
  F("Surface/27")W(1,0);
@@ -89,24 +89,24 @@ static void com(X86*c){
  F("Device/27"){if(B<1||B>3)W(3,0x80070057);memcpy(M+C,transforms+B,64);W(3,0);}
  F("Device/28"){if(B<1||B>3)W(3,0x80070057);simd_float4x4 t;memcpy(&t,M+C,64);transforms[B]=simd_mul(t,transforms[B]);W(3,0);}
  F("Device/22"){if(B>=256)W(3,0x80070057);wr32(C,state[B]);W(3,0);}
- F("Device/25"){if(B==1&&C)memcpy(diffuse,M+DESC(C)+4,16);W(3,0);}
+ F("Device/25"){if(B==1)material=C;if(B==2)ambient_light=C;W(3,0);}
  F("Device/10")W(1,0);
  F("Device/11")W(1,0);
  F("Viewport/9")W(2,0);
- F("Viewport/12")W(4,0);
+ F("Viewport/12"){clear_frame(ARG(3),B,C);W(4,0);}
  F("D3D/4"){wr32(B,object("Light"));W(3,0);}
- F("Light/4")W(2,0);
- F("Viewport/13")W(2,0);
+ F("Light/4"){unsigned size=rd32(B);memset(M+DESC(A),0,80);memcpy(M+DESC(A),M+B,size<80?size:80);W(2,0);}
+ F("Viewport/13"){add_light(B);W(2,0);}
  F("Device/32"){wr32(B+4,0);memcpy(M+B+8,bounds,24);W(2,0);}
  F("Device/31"){memcpy(bounds,M+B+8,24);W(2,0);}
  F("Surface/17"){wr32(B,rd32(DESC(A)+104)&PRIMARY_SURFACE?SCREEN_DC:0x5200);W(2,0);}
  F("Surface/26"){if(B==SCREEN_DC)release_screen();W(2,0);}
- F("Viewport/8")W(2,0);
+ F("Viewport/8"){background=B;W(2,0);}
  F("Device/29"){geometry(c,0);W(6,0);}
  F("Device/30"){geometry(c,1);W(8,0);}
  F("Device/5"){if(rd32(B)>=24)wr32(B+4,triangles);W(2,0);}
- F("Viewport/15"){wr32(C,0);W(4,0x887600ff);}
- F("Viewport/14")W(2,0);
+ F("Viewport/15"){unsigned next=next_light(B,ARG(3));wr32(C,next);W(4,next?0:0x887600ff);}
+ F("Viewport/14"){delete_light(B);W(2,0);}
  F("Surface/29"){if((B&8)&&C)memcpy(M+DESC(A)+64,M+C,8);W(3,0);}
  F("Surface/30")W(3,0);
  x86_fatal("unimplemented %s",n);

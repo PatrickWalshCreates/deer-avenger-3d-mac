@@ -7,7 +7,7 @@ static unsigned wave(X86*c,int op,float v){
  if(!name||!win32_host_path(gstr(name),path,sizeof path))return 0;
  if(getenv("SOUND_TRACE"))fprintf(stderr,"[wave] %u play %x %s loop=%d\n",frames,obj,gstr(name),!!(rd32(obj+0x48)&8));
  }
- return sound_command(obj,path,op,v,!!(rd32(obj+0x48)&8),host_headless()||(getenv("NFSPC_MUTE")&&atoi(getenv("NFSPC_MUTE"))));
+ return sound_command(obj,path,op,v,!!(rd32(obj+0x48)&8),host_headless());
 }
 void f_10065000(X86*c){wave(c,1,rdf32(c->r[ESP]+4));W(1,0);}
 void f_10064680(X86*c){wave(c,2,0);W(4,0);}

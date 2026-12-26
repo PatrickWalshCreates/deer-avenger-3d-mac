@@ -193,9 +193,9 @@ struct ProblemBar: View {
 struct Controls: View {
     @Environment(\.dismiss) private var dismiss
     private let rows = [("In the cabin", [("↑ ↓ ← →", "Walk and turn"), ("Click", "Use what you point at: calendar, weapon rack, TV, Hunt door"), ("↓", "Step back from what you are looking at")]),
-                        ("On a hunt", [("Mouse", "Aim"), ("Click", "Fire"), ("↑ ↓ ← →", "Move"), ("Right-click", "Switch between first person, scope and third person"),
+                        ("On a hunt", [("Click", "The crosshair icon to take aim, then to fire"), ("Mouse", "Aim"), ("↑ ↓ ← →", "Move"), ("Shift", "Hold to slow down"), ("Right-click", "While aiming: the scope, if the gun has one, then stop aiming"),
                                       ("C, L", "Call, lure"), ("1, 2, 3", "Tracking, magnet and atomic fart"), ("Delete", "Back to the cabin, or keep playing")]),
-                        ("Anywhere", [("Esc", "Skip a video, or ask to quit (Y or N)"), ("⌘Q", "Quit at once")])]
+                        ("Anywhere", [("F1", "Settings, sound and controls. The hunt waits meanwhile"), ("Esc", "Skip a video, or ask to quit (Y or N)"), ("⌘Q", "Quit at once")])]
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Controls").font(.title2.bold())
@@ -291,6 +291,7 @@ struct Controls: View {
     app.activate()
     if let i = arguments.firstIndex(of: "--build"), arguments.count > i + 1 { game.build(from: URL(fileURLWithPath: arguments[i + 1])) }
     if arguments.contains("--play") { game.play(settings) }
+    if arguments.contains("--crashed") { game.explainCrash() }
     app.run()
 }
 MainActor.assumeIsolated { launch() }

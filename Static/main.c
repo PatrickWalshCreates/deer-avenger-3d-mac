@@ -44,6 +44,7 @@ void win32_module_attach(X86*c,unsigned b){
 #include "audio.h"
 #include "crash.h"
 #include "video.h"
+#include "menu.h"
 #include "selftest.h"
 static int game_main(void*arg){
  host_set_mode(640,480,16);crash_stack();
@@ -66,6 +67,7 @@ int main(void){
  if(bundle){
   if(!getenv("NFSPC_HEADLESS")){
    char launcher[4096];snprintf(launcher,sizeof launcher,"%.*s/DeerAvenger",(int)(strrchr(resolved,'/')-resolved),resolved);
+   if(getenv("DA3_LAUNCHER"))strlcpy(launcher,getenv("DA3_LAUNCHER"),sizeof launcher); // the public launcher
    crash_install(launcher);
   }
   strcpy(bundle,".app/Contents/Resources");
@@ -89,8 +91,9 @@ int main(void){
  for(Import*i=imports;i->slot;i++)wr32(i->slot,i->target?i->target:resolve(i->name));
  for(Import*i=imports;i->slot;i++)if(i->target==0x100a1d90)wr32(i->slot,x86_thunk(clear_audio,"DA3!Clear"));
  if(getenv("INPUT_TRACE"))for(Import*i=imports;i->slot;i++)if(i->target==0x100596e0)wr32(i->slot,x86_thunk(trace_pick,"DA3!Pick"));
- video_setup();
+ video_setup();menu_imports();
  win32_set_cwd("C:\\CDDATA");win32_set_command_line("DA3.exe");
+ menu_setup();
  x86_trace_thunks=getenv("TRACE")!=NULL;
  return host_run(game_main,NULL,title);
 }

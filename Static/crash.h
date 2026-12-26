@@ -2,6 +2,7 @@
 // this process with the launcher, which explains what happened and offers the log.
 #include <signal.h>
 #include <execinfo.h>
+#define LAUNCHER_ID "deeravenger3dmac.launcher"
 static char crash_launcher[4096];
 static void crash_handler(int sig){
  signal(sig,SIG_DFL);
@@ -12,6 +13,8 @@ static void crash_handler(int sig){
  alarm(0);
  sigset_t all;sigfillset(&all);pthread_sigmask(SIG_UNBLOCK,&all,NULL);
  execl(crash_launcher,crash_launcher,"--crashed",(char*)NULL);
+ // macOS runs a new download from a temporary place, which is gone once the launcher has closed.
+ execl("/usr/bin/open","open","-b",LAUNCHER_ID,"--args","--crashed",(char*)NULL);
  raise(sig);
 }
 // Signal stacks belong to one thread, so the game thread calls this too. Without one, a

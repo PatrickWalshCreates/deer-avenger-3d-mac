@@ -3,13 +3,17 @@
 // DA3.exe draws these with BitBlt on the front buffer, from bitmaps in its own resources, while
 // no 3D is being rendered. So they are drawn over the last presented frame and shown at once.
 // The credits on the cabin TV are copied into a texture with StretchBlt, through bitmaps from
-// CreateDIBSection. Text drawing still does nothing.
+// CreateDIBSection. Text comes from the engine's text sprites: the frame rate (F key) and the
+// messages of the weapons and hunts. It is drawn into the bitmap selected in the DC.
 //
 // A bitmap handle is the address of a BITMAP record (type, width, height, pitch, planes and bits,
 // pixels) followed by two fields of ours: top-down, and a mark for the ones DeleteObject frees.
 enum {SCREEN_DC=0x5210,MEMORY_DC=0x5300,OLD_BITMAP=0x5202,PRIMARY_SURFACE=0x200};
 enum {ROP_COPY=0xcc0020,ROP_BLACK=0x42};
 static unsigned dc_used[32],dc_bitmap[32];   // memory DCs and the bitmap selected in each
+static struct {unsigned font,color,back,mode;} dc_text[32];
+enum {FONT=0x5400,DEFAULT_FONT=0x5203,BRUSH=0x1000000,BLACK_BRUSH=0x5204,BK_OPAQUE=2};
+static struct {int used;TextFont font;} fonts[64];
 static int screen_changed;
 
 // Walks the resource tree: type, then name, then the first language.
@@ -41,11 +45,13 @@ static unsigned load_bitmap(unsigned module,unsigned id){
  return 0;
 }
 static unsigned create_dc(void){
- for(int i=0;i<32;i++)if(!dc_used[i]){dc_used[i]=1;dc_bitmap[i]=OLD_BITMAP;return MEMORY_DC+i;}
+ for(int i=0;i<32;i++)if(!dc_used[i]){dc_used[i]=1;dc_bitmap[i]=OLD_BITMAP;dc_text[i]=(typeof(dc_text[i])){DEFAULT_FONT,0,0xffffff,BK_OPAQUE};return MEMORY_DC+i;}
  return 0;
 }
 static void delete_dc(unsigned dc){if(dc-MEMORY_DC<32)dc_used[dc-MEMORY_DC]=0;}
 static unsigned select_object(unsigned dc,unsigned object){
+ if(dc-MEMORY_DC<32&&(object==DEFAULT_FONT||object-FONT<64)){unsigned old=dc_text[dc-MEMORY_DC].font;dc_text[dc-MEMORY_DC].font=object;return old;}
+ if((object&~0xffffffu)==BRUSH||object==BLACK_BRUSH)return BLACK_BRUSH;
  if(dc-MEMORY_DC>=32||(object!=OLD_BITMAP&&object<0x21000000))return OLD_BITMAP;
  unsigned old=dc_bitmap[dc-MEMORY_DC];dc_bitmap[dc-MEMORY_DC]=object;return old;
 }
@@ -60,6 +66,7 @@ static unsigned create_dib(unsigned info,unsigned pixels_out){
  return p;
 }
 static void delete_object(unsigned object){
+ if(object-FONT<64){fonts[object-FONT].used=0;return;}
  if(object<0x21000000||!(object<0xf0000000)||rd32(object+28)!=DIB_MARK)return;
  for(int i=0;i<32;i++)if(dc_used[i]&&dc_bitmap[i]==object)return; // GDI refuses this too
  wr32(object+28,0);x86_free(object);
@@ -106,6 +113,78 @@ static void stretch_blt(unsigned dc,int x,int y,int w,int h,unsigned from,int sx
   else shown[y+j][x+i]=0xff000000u|(color>>16)|(color&0xff00)|((color&255)<<16);
  }
  if(!out)screen_changed=1;
+}
+static unsigned create_font(int height,int weight,int italic,const char*face){
+ for(int i=0;i<64;i++)if(!fonts[i].used){
+  fonts[i].used=1;memset(&fonts[i].font,0,sizeof fonts[i].font); // compared as bytes in text.c
+  fonts[i].font.height=height;fonts[i].font.weight=weight;fonts[i].font.italic=italic!=0;
+  strlcpy(fonts[i].font.face,face,sizeof fonts[i].font.face);return FONT+i;
+ }
+ return DEFAULT_FONT;
+}
+static const TextFont*dc_font(unsigned dc){
+ static const TextFont standard={-13,400,0,"Arial"};
+ unsigned font=dc-MEMORY_DC<32?dc_text[dc-MEMORY_DC].font:DEFAULT_FONT;
+ return font-FONT<64?&fonts[font-FONT].font:&standard;
+}
+// 0: color, 1: background color, 2: background mode. Returns the old value.
+static unsigned set_text(unsigned dc,int what,unsigned value){
+ if(dc-MEMORY_DC>=32)return 0;
+ unsigned*p=what==0?&dc_text[dc-MEMORY_DC].color:what==1?&dc_text[dc-MEMORY_DC].back:&dc_text[dc-MEMORY_DC].mode,old=*p;
+ *p=value;return old;
+}
+static unsigned swap_color(unsigned c){return (c>>16&255)|(c&0xff00)|((c&255)<<16);} // GDI has red lowest
+static void fill_rect(unsigned dc,const int*r,unsigned color){
+ unsigned bitmap=dc_target(dc);if(!bitmap||rd32(bitmap+16)>>16<16)return;
+ int w=rd32(bitmap+4),h=rd32(bitmap+8);
+ for(int y=r[1]<0?0:r[1];y<r[3]&&y<h;y++)for(int x=r[0]<0?0:r[0];x<r[2]&&x<w;x++)set_color(bitmap,x,y,color);
+}
+static TextSize measure(unsigned dc,const char*s,int len){return text_line(dc_font(dc),s,len,NULL,0,0);}
+static void text_out(unsigned dc,int x,int y,const char*s,int len,const int*clip){
+ unsigned bitmap=dc_target(dc);TextSize size=measure(dc,s,len);
+ if(!bitmap||rd32(bitmap+16)>>16<16||size.width<=0||size.width>4096)return;
+ unsigned color=swap_color(dc_text[dc-MEMORY_DC].color);
+ if(dc_text[dc-MEMORY_DC].mode==BK_OPAQUE){
+  int r[4]={x,y,x+size.width,y+size.height};
+  if(clip)for(int i=0;i<2;i++){if(r[i]<clip[i])r[i]=clip[i];if(r[i+2]>clip[i+2])r[i+2]=clip[i+2];}
+  fill_rect(dc,r,swap_color(dc_text[dc-MEMORY_DC].back));
+ }
+ unsigned char*cover=malloc((size_t)size.width*size.height);if(!cover)return;
+ text_line(dc_font(dc),s,len,cover,size.width,size.height);
+ for(int j=0;j<size.height;j++)for(int i=0;i<size.width;i++){
+  unsigned c=cover[j*size.width+i];int px=x+i,py=y+j;
+  if(!c||px<0||py<0||px>=(int)rd32(bitmap+4)||py>=(int)rd32(bitmap+8)||(clip&&(px<clip[0]||py<clip[1]||px>=clip[2]||py>=clip[3])))continue;
+  unsigned old=get_color(bitmap,px,py),mix=0;
+  for(int k=0;k<24;k+=8)mix|=(((color>>k&255)*c+(old>>k&255)*(255-c))/255)<<k;
+  set_color(bitmap,px,py,mix);
+ }
+ free(cover);
+}
+enum {DT_CENTER=1,DT_RIGHT=2,DT_VCENTER=4,DT_BOTTOM=8,DT_WORDBREAK=16,DT_SINGLELINE=32,DT_NOCLIP=256,DT_CALCRECT=1024,DT_NOPREFIX=2048};
+static int draw_text(unsigned dc,const char*s,int len,unsigned rect,unsigned flags){
+ char text[1024];int n=0,r[4];memcpy(r,M+rect,16);
+ if(len<0)len=strlen(s);
+ for(int i=0;i<len&&s[i]&&n<1023;i++){ // & marks a shortcut; && is an &
+  if(s[i]=='&'&&!(flags&DT_NOPREFIX)&&(i+1>=len||s[++i]!='&')){if(i<len&&s[i])text[n++]=s[i];continue;}
+  if(s[i]!='\r')text[n++]=(flags&DT_SINGLELINE)&&s[i]=='\n'?' ':s[i];
+ }
+ int height=measure(dc,"",0).height,lines=0,widest=0,y=r[1];
+ if(flags&DT_SINGLELINE&&!(flags&DT_CALCRECT)){if(flags&DT_VCENTER)y=(r[1]+r[3]-height)/2;else if(flags&DT_BOTTOM)y=r[3]-height;}
+ for(int from=0;from<n;){
+  int end=from;while(end<n&&text[end]!='\n')end++;
+  int stop=end;
+  if((flags&DT_WORDBREAK)&&!(flags&DT_SINGLELINE))while(measure(dc,text+from,stop-from).width>r[2]-r[0]){
+   int space=stop-1;while(space>from&&text[space]!=' ')space--;
+   if(space==from)break;
+   stop=space;
+  }
+  int width=measure(dc,text+from,stop-from).width,x=flags&DT_CENTER?(r[0]+r[2]-width)/2:flags&DT_RIGHT?r[2]-width:r[0];
+  if(!(flags&DT_CALCRECT))text_out(dc,x,y+lines*height,text+from,stop-from,flags&DT_NOCLIP?NULL:r);
+  if(width>widest)widest=width;
+  lines++;from=stop+(stop<n);
+ }
+ if(flags&DT_CALCRECT){wr32(rect+8,r[0]+widest);wr32(rect+12,r[1]+lines*height);}
+ return lines*height;
 }
 static void save_shown(const char*name,unsigned number){
  char path[64];snprintf(path,sizeof path,"work/static/%s-%u.ppm",name,number);
