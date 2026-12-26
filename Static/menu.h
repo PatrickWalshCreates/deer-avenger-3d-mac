@@ -111,9 +111,13 @@ static void menu_setup(void){
   {CHEAT_ROW,"",""},{CHEAT_ROW,"",""},{CHEAT_ROW,"",""},{CHEAT_ROW,"",""},
  };
  static const char*const about[]={
+#ifdef _WIN32 // the Windows kit's own lines have the credits
+  "The original 32-bit game, translated to run on 64-bit Windows.",NULL};
+#else
   "The original Windows game, translated to run on Apple Silicon. By PatrickWalshCreates.",
   "Built with the original NFS Classics for Apple Silicon project by Oleksandr Kostenko (sanyokkua),",
   "with inspiration from my father and guidance from a very helpful AI.",NULL};
+#endif
  host_controls_info(controls,sizeof controls/sizeof*controls);host_set_about(about);
 }
 static void menu_rows(void){

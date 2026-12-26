@@ -3,7 +3,7 @@
     <kit>/python/python.exe -I Static/win/build.py [--full]
 
 KIT is the kit folder of "Need for Speed Classics" for Windows; it has the translator, the runtime and the compiler.
-Everything goes to work/, the program to work/static/engine.exe. --full translates the disc again.
+Everything goes to work/, the program to work/static/engine.exe; work/Play.cmd plays it. --full translates the disc again.
 The launcher uses Launcher/win/build_game.py.
 """
 import hashlib, importlib.util, json, os, shutil, subprocess, sys, zlib
@@ -85,6 +85,11 @@ def main():
                     ROOT / 'Static/pack.py', KIT / 'recomp'], check=True, env={**os.environ, 'KIT': str(KIT)})
     kit.link(str(STATIC / 'engine.exe'), compile_all(), [str(KIT / 'lib/libpc_runtime.a'), str(KIT / 'lib/libSDL3.dll.a')], False, str(OBJECTS))
     shutil.copy2(KIT / 'bin/SDL3.dll', STATIC)
+    # To play it: settings in work/player, saves in work/static/save, the log in work/play.log.
+    (ROOT / 'work/Play.cmd').write_text('@echo off\ncd /d "%~dp0.."\nset "LOCALAPPDATA=%~dp0player"\nset NFSPC_LOG_STDERR=1\n'
+                                        'title Deer Avenger 3D - keep this window open\necho The log goes to work\\play.log\n'
+                                        'work\\static\\engine.exe >work\\play.log 2>&1\n', newline='\r\n')
+    (ROOT / 'work/player').mkdir(exist_ok=True)
 
 
 if __name__ == '__main__':
