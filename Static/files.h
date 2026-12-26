@@ -1,11 +1,19 @@
 #include <dirent.h>
 #include <fnmatch.h>
-static FILE*streams[128];static DIR*dirs[64];static char masks[64][256];
+static FILE*streams[128];static DIR*dirs[64];static char masks[64][256],folders[64][1200];
+// Windows hands out guest memory a page at a time, when it is first touched. A read into it is no touch, and fails.
+static size_t guest_read(uint32_t to,size_t size,size_t count,FILE*f){
+#ifdef _WIN32
+ for(uint64_t end=to+(uint64_t)size*count,p=to;p<end;p=(p|4095)+1)(void)*(volatile uint8_t*)(M+p);
+#endif
+ return fread(M+to,size,count,f);
+}
 static int findnext(unsigned i,unsigned p){
  struct dirent*e;
  while(i<64&&dirs[i]&&(e=readdir(dirs[i]))){
   if(fnmatch(masks[i],e->d_name,FNM_CASEFOLD))continue;
-  memset(M+p,0,280);wr32(p,e->d_type==DT_DIR?16:0);strlcpy(gstr(p+20),e->d_name,260);return 0;
+  char path[2400];struct stat about;snprintf(path,sizeof path,"%s/%s",folders[i],e->d_name);
+  memset(M+p,0,280);wr32(p,!stat(path,&about)&&S_ISDIR(about.st_mode)?16:0);strlcpy(gstr(p+20),e->d_name,260);return 0;
  }
  return -1;
 }
@@ -37,7 +45,7 @@ static void files(X86*c,const char*n){
   for(unsigned i=1;i<64;i++)if(!dirs[i]){
    fprintf(stderr,"[find] %s -> %s\n",S(0),path);
    dirs[i]=opendir(path);if(!dirs[i])R(-1);
-   strlcpy(masks[i],!strcmp(mask,"*.*")?"*":mask,256);
+   strlcpy(folders[i],path,sizeof folders[i]);strlcpy(masks[i],!strcmp(mask,"*.*")?"*":mask,256);
    if(!findnext(i,B))R(i);
    closedir(dirs[i]);dirs[i]=NULL;R(-1);
   }R(-1);
@@ -47,9 +55,9 @@ static void files(X86*c,const char*n){
  F("fopen"){
   fprintf(stderr,"[open] %s %s\n",S(0),S(1));
   char path[1200];if(!win32_host_path(S(0),path,sizeof path)||strpbrk(S(1),"wa+"))R(0);
-  for(int i=1;i<128;i++)if(!streams[i]){streams[i]=fopen(path,S(1));R(streams[i]?i:0);}R(0);
+  for(int i=1;i<128;i++)if(!streams[i]){streams[i]=fopen(path,"rb");R(streams[i]?i:0);}R(0);
  }
- F("fread")R(ARG(3)<128&&streams[ARG(3)]?fread(M+A,B,C,streams[ARG(3)]):0);
+ F("fread")R(ARG(3)<128&&streams[ARG(3)]?guest_read(A,B,C,streams[ARG(3)]):0);
  F("ftell")R(A<128&&streams[A]?ftell(streams[A]):-1);
  F("fseek")R(A<128&&streams[A]?fseek(streams[A],(int)B,C):-1);
  F("fclose"){if(A<128&&streams[A]){fclose(streams[A]);streams[A]=NULL;}R(0);}

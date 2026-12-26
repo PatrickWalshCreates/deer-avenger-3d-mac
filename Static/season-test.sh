@@ -1,6 +1,7 @@
 #!/bin/bash
 set -eu
 cd "$(dirname "$0")/.."
+. Static/test-env.sh
 # Walk to the calendar, then change season faster than its sound finishes.
 K='F5:m:130:180:-1:0;F22:m:130:180:0:1;F30:m:130:180:0:0'
 for f in $(seq 500 40 940);do K="$K;F$f:m:382:173:0:1;F$((f+8)):m:382:173:0:0";done

@@ -1,6 +1,7 @@
 #!/bin/bash
 set -eu
 cd "$(dirname "$0")/.."
+. Static/test-env.sh
 # The logo video plays, Esc skips it and the intro, and the credits play on the cabin TV.
 S=work/static
 colors(){ python3 - "$@" <<'PY'

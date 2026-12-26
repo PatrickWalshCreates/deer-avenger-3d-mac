@@ -149,5 +149,5 @@ bool SDL_Init(uint32_t flags){
  menu_rows();overlay_settings_load();
  const char*test=getenv("DA3_CHEATS"); // for tests: 1000 is the first cheat alone
  for(int i=0;test&&i<CHEATS&&test[i];i++)atomic_store(cheats+i,test[i]=='1');
- return ((bool(*)(uint32_t))dlsym(RTLD_NEXT,"SDL_Init"))(flags);
+ return ((bool(*)(uint32_t))SDL_REAL("SDL_Init"))(flags);
 }

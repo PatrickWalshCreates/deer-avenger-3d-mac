@@ -1,6 +1,6 @@
 // Triangle rasterizer for the Direct3D 5 states this game uses. Textures are converted to 32 bits
 // once, when their surface has been locked since; texels hit by the color key get alpha 0.
-#include <arm_neon.h>
+#include "neon.h"
 enum {OBJECT_VERSION=368,OBJECT_SIZE=384};
 enum {RS_TEXTURE=1,RS_ZENABLE=7,RS_SHADE=9,RS_ZWRITE=14,RS_MAG=17,RS_SRCBLEND=19,RS_DSTBLEND=20,RS_MAPBLEND=21,RS_CULL=22,RS_ZFUNC=23,RS_BLEND=27,RS_SPECULAR=29,RS_KEY=41};
 typedef struct {unsigned surface,version,key,low,high,w,h,used;uint32_t*texel;} Texture;
@@ -104,7 +104,7 @@ static void triangle(Vertex a,Vertex b,Vertex c,const Texture*t){
     simd_float4 in=simd_clamp((simd_float4)out/255,0.f,1.f),old={p[0]/255.f,p[1]/255.f,p[2]/255.f,1};
     out=(in*factor(src,in,old)+old*factor(src==12?6:src==13?5:dst,in,old))*255;
    }
-   uint8x8_t bytes=vqmovn_u16(vcombine_u16(vqmovn_u32(vcvtnq_u32_f32(out)),vdup_n_u16(0)));
+   uint8x8_t bytes=color_bytes(out);
    p[0]=vget_lane_u8(bytes,0);p[1]=vget_lane_u8(bytes,1);p[2]=vget_lane_u8(bytes,2);
    if(zwrite)depth[y][x]=z;
    pixels++;

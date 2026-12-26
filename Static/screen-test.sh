@@ -1,6 +1,7 @@
 #!/bin/bash
 set -eu
 cd "$(dirname "$0")/.."
+. Static/test-env.sh
 # Esc shows "Would you like to quit?" over the game. N resumes and Y quits. The picture itself is
 # one presented frame, so the answer is scripted for the frame after it.
 log=work/static/screen-test.log

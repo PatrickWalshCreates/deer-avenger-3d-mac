@@ -14,7 +14,7 @@ static void setup(void){iob=x86_alloc(32*20,16);fdivFlag=x86_alloc(4,4);}
 static void crt(X86*c){
  const char*n=strchr(x86_current_thunk,'!')+1;
  if(strstr(n,"_set_se_translator")){static _Thread_local unsigned translator;unsigned old=translator;translator=A;R(old);}
- F("sscanf"){const char*s=S(0),*f=S(1);int k=0;while(*f){if(isspace(*f)){f++;while(isspace(*s))s++;continue;}if(*f!=37){if(*f++!=*s++)break;continue;}f++;char*end;unsigned a=ARG(2+k);if(*f==102){double v=strtod(s,&end);wrf32(a,v);}else if(strchr("diux",*f)){long v=strtol(s,&end,*f==120?16:10);wr32(a,v);}else x86_fatal("sscanf %s",S(1));if(end==s)break;k++;s=end;f++;}R(k);}
+ F("sscanf"){const char*s=S(0),*f=S(1);int k=0;while(*f){if(isspace(*f)){f++;while(isspace(*s))s++;continue;}if(*f!=37){if(*f++!=*s++)break;continue;}f++;char*end;unsigned a=ARG(2+k);if(*f==102){double v=strtod(s,&end);wrf32(a,v);}else if(strchr("diux",*f)){long long v=strtoll(s,&end,*f==120?16:10);wr32(a,v);}else x86_fatal("sscanf %s",S(1));if(end==s)break;k++;s=end;f++;}R(k);}
  F("sprintf")R(format_args(c,S(0),8192,1));
  // The game's standard streams go to the log. Files opened by files.h are read-only.
  F("fprintf"){char buf[8192];int len=format_args(c,buf,sizeof buf,1);if(A>=iob&&A<iob+32*20)fputs(buf,stderr);else len=-1;R(len);}

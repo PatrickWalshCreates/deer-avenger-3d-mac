@@ -8,9 +8,8 @@
 // drawing its pointer (aiming), the mouse is captured, and DirectInput gets the raw motion.
 //
 // The kit is a prebuilt library, so its SDL_PollEvent and SDL_ShowCursor calls are resolved to
-// the functions below, which wrap the real ones in the SDL dylib. No SDL headers are installed:
+// the functions below, which wrap the real ones in the SDL library (port.h). No SDL headers are installed:
 // the event layouts follow SDL3's SDL_events.h, whose ABI is stable.
-#include <dlfcn.h>
 #include <math.h>
 #include <stdatomic.h>
 #include <stdbool.h>
@@ -70,7 +69,7 @@ static void pointer_release(void){pointer_missing=0;atomic_store(&pointer_aiming
 
 static bool mac_cursor_wanted=true;
 bool SDL_ShowCursor(void){
- static bool (*real)(void);if(!real)real=(bool(*)(void))dlsym(RTLD_NEXT,"SDL_ShowCursor");
+ static bool (*real)(void);if(!real)real=(bool(*)(void))SDL_REAL("SDL_ShowCursor");
  return mac_cursor_wanted&&real?real():true;
 }
 static void pointer_update(void){
@@ -83,7 +82,7 @@ static void pointer_update(void){
  if(captured!=want){captured=want;SDL_SetWindowRelativeMouseMode(window,want);}
 }
 bool SDL_PollEvent(void*out){
- static bool (*real)(void*);if(!real)real=(bool(*)(void*))dlsym(RTLD_NEXT,"SDL_PollEvent");
+ static bool (*real)(void*);if(!real)real=(bool(*)(void*))SDL_REAL("SDL_PollEvent");
  static float x,y;
  pointer_update();
  if(!real(out))return false;

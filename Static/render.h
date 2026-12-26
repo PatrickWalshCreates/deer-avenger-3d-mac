@@ -1,5 +1,5 @@
 // Transforms, frame buffer and draw calls of the software Direct3D device.
-#include <simd/simd.h>
+#include "vec.h"
 #include "pointer.h"
 static simd_float4x4 transforms[4];
 static unsigned viewport[11];

@@ -38,11 +38,13 @@ void win32_module_attach(X86*c,unsigned b){
  }
 }
 #include "../host/host.h"
-#include <mach-o/dyld.h>
+#include "port.h"
 #include "services.h"
 #include "hooks.h"
 #include "audio.h"
+#ifndef _WIN32
 #include "crash.h"
+#endif
 #include "video.h"
 #include "menu.h"
 #include "selftest.h"
@@ -58,12 +60,27 @@ static int game_main(void*arg){
  unsigned rc=x86_callback(c,x86_entry,0,NULL);fprintf(stderr,"[returned] %u\n",rc);x86_unlock();return rc;
 }
 
-int main(void){
+// Finds the disc's files, the module images and the save folder. A built game has them beside the program or in its
+// bundle, with saves in the player's own folder; a development build uses work/ in the current folder.
+static int find_files(const char*title,char*images,size_t size){
+#ifdef _WIN32
+ char game[PATH_MAX];
+ if(compat_beside_exe("game",game,sizeof game)){
+  if(host_init(title)!=0)return 0;
+  if(!getenv("NFSPC_HEADLESS")){
+   // The kit takes a program without a console for one in a terminal, and would leave the log unwritten.
+   char log[PATH_MAX],old[PATH_MAX];const char*logs=host_dir("logs");
+   snprintf(log,sizeof log,"%s/game.log",logs);snprintf(old,sizeof old,"%s/game.prev.log",logs);
+   if(!getenv("NFSPC_LOG_STDERR")){compat_rename(log,old);port_log(log);setenv("NFSPC_LOG_STDERR","1",1);}
+   crash_install(getenv("DA3_LAUNCHER"));
+  }
+  return snprintf(images,size,"%s/images",game)<(int)size&&strlcpy(win32_save_dir,host_dir("save"),1024)<1024&&snprintf(win32_game_dir,1024,"%s/disc",game)<1024;
+ }
+ crash_install(NULL);
+#else
  char path[4096],resolved[4096];uint32_t len=sizeof path;
- if(_NSGetExecutablePath(path,&len)||!realpath(path,resolved))return 2;
+ if(_NSGetExecutablePath(path,&len)||!realpath(path,resolved))return 0;
  char *bundle=strstr(resolved,".app/Contents/MacOS/");
- const char *title=GAME_TITLE;
- char resources[4096]=".";
  if(bundle){
   if(!getenv("NFSPC_HEADLESS")){
    char launcher[4096];snprintf(launcher,sizeof launcher,"%.*s/DeerAvenger",(int)(strrchr(resolved,'/')-resolved),resolved);
@@ -71,21 +88,24 @@ int main(void){
    crash_install(launcher);
   }
   strcpy(bundle,".app/Contents/Resources");
-  if(strlcpy(resources,resolved,sizeof resources)>=sizeof resources)return 2;
-  if(host_init(title)!=0)return 2;
-  if(strlcpy(win32_save_dir,host_dir("save"),1024)>=1024)return 2;
-  if(snprintf(win32_game_dir,1024,"%s/disc",resources)>=1024)return 2;
- }else{
-  if(!realpath("work/native-disc",win32_game_dir)||!realpath("work/static/save",win32_save_dir))return 2;
+  if(host_init(title)!=0)return 0;
+  return snprintf(images,size,"%s/images",resolved)<(int)size&&strlcpy(win32_save_dir,host_dir("save"),1024)<1024&&snprintf(win32_game_dir,1024,"%s/disc",resolved)<1024;
  }
+#endif
+ return strlcpy(images,"work/static",size)<size&&realpath("work/native-disc",win32_game_dir)&&realpath("work/static/save",win32_save_dir);
+}
+
+int main(void){
+ const char*title=GAME_TITLE;char images[4096];
+ if(!find_files(title,images,sizeof images))return 2;
  if(getenv("NFSPC_HEADLESS"))alarm(getenv("LONG_TEST")?300:75);
  x86_mem_init();
  if(x86_alloc(0x1000000,4096)!=0x20000000)x86_fatal("module range unavailable");
  win32_image_base=0x400000;
  win32_init_kernel32();win32_init_user32();win32_init_ddraw();win32_init_dsound();win32_init_winmm();win32_init_stubs();win32_init_more();win32_init_dinput();glide_init();
  for(Module*m=modules;m->file;m++){
-  char path[4096];snprintf(path,sizeof path,"%s/%s/%s.img",resources,bundle?"images":"work/static",m->file);
-  FILE*f=fopen(path,"rb");if(!f||fread(M+m->base,1,m->size,f)!=m->size)x86_fatal("bad module %s",m->file);fclose(f);
+  char path[4096];snprintf(path,sizeof path,"%s/%s.img",images,m->file);
+  FILE*f=fopen(path,"rb");if(!f||guest_read(m->base,1,m->size,f)!=m->size)x86_fatal("bad module %s",m->file);fclose(f);
  }
  setup();
  for(Import*i=imports;i->slot;i++)wr32(i->slot,i->target?i->target:resolve(i->name));
