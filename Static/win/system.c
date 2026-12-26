@@ -20,10 +20,6 @@ char*port_strcasestr(const char*s,const char*find){
  size_t n=strlen(find);
  for(;;s++){if(!_strnicmp(s,find,n))return (char*)s;if(!*s)return NULL;}
 }
-void port_log(const char*path){
- if(!freopen(path,"w",stderr))return;
- setvbuf(stderr,NULL,_IONBF,0);_dup2(_fileno(stderr),2);_dup2(_fileno(stderr),1);
-}
 _Noreturn void port_exit(int code){fflush(NULL);TerminateProcess(GetCurrentProcess(),code);for(;;)Sleep(INFINITE);}
 static DWORD WINAPI ring(void*ms){
  Sleep((DWORD)(ULONG_PTR)ms);static const char note[]="\n[alarm] out of time\n";_write(2,note,sizeof note-1);
@@ -39,8 +35,8 @@ void*port_sdl(const char*name){
 
 // A crash used to close the window without a word. In a built game it now opens the launcher, which explains what
 // happened and offers the log.
-static char crash_launcher[4096];
-static void crash_note(const char*text){_write(2,text,(unsigned)strlen(text));}
+static char crash_launcher[4096];static int crash_reopen;
+static void crash_note(const char*text){fputs(text,stderr);fflush(stderr);}
 static void crash_line(const void*address){
  char line[MAX_PATH+64],path[MAX_PATH]="?";HMODULE module=NULL;
  GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS|GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,(const char*)address,&module);
@@ -55,9 +51,9 @@ static _Noreturn void crashed(unsigned code,const void*at){
  if(at)crash_line(at);
  void*frames[64];int n=CaptureStackBackTrace(0,64,frames,NULL);
  for(int i=0;i<n;i++)crash_line(frames[i]);
- if(*crash_launcher){
+ if(crash_reopen){
   const char*tries[]={crash_launcher,"%LOCALAPPDATA%\\Programs\\Deer Avenger 3D\\Deer Avenger 3D.exe"};
-  for(int i=0;i<2;i++){
+  for(int i=!*crash_launcher;i<2;i++){
    char path[4096],command[4200];if(!ExpandEnvironmentStringsA(tries[i],path,sizeof path))continue;
    snprintf(command,sizeof command,"\"%s\" --crashed",path);
    STARTUPINFOA start={.cb=sizeof start};PROCESS_INFORMATION made;
@@ -71,9 +67,9 @@ static LONG WINAPI unhandled(EXCEPTION_POINTERS*e){crashed(e->ExceptionRecord->E
 static void aborted(int sig){crashed(3,NULL);}
 // Room to report a stack overflow. It belongs to one thread, so the game thread calls this too.
 void crash_stack(void){ULONG size=65536;SetThreadStackGuarantee(&size);}
-// launcher: the program to open, or NULL to only write the log.
+// launcher: the program to open ("" for where it is normally installed), or NULL to only write the log.
 void crash_install(const char*launcher){
- if(launcher)port_strlcpy(crash_launcher,launcher,sizeof crash_launcher);
+ if(launcher){port_strlcpy(crash_launcher,launcher,sizeof crash_launcher);crash_reopen=1;}
  crash_stack();SetErrorMode(SEM_FAILCRITICALERRORS|SEM_NOGPFAULTERRORBOX);
  _set_abort_behavior(0,_WRITE_ABORT_MSG|_CALL_REPORTFAULT);
  SetUnhandledExceptionFilter(unhandled);signal(SIGABRT,aborted);

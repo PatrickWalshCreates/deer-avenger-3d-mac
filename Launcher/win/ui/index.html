@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Deer Avenger 3D</title>
+<!-- The launcher's page on Windows, laid out like the Mac's (Launcher/main.swift). The artwork is Launcher/Art.swift drawn on
+     a canvas. No picture from the game is here: the title picture comes from the player's own disc. -->
+<style>
+:root { --night: #0d120a; --gold: #ffc72e; --bone: #f2e6c2; --blood: #cc1f1a; --face: "Segoe UI Variable Text", "Segoe UI", sans-serif }
+* { box-sizing: border-box; margin: 0; padding: 0 }
+[hidden] { display: none !important }
+html, body { width: 760px; height: 570px; overflow: hidden; background: var(--night); color: #fff; font: 600 13px/1.35 var(--face);
+  user-select: none; cursor: default }
+#art, #over { position: absolute; inset: 0; width: 760px; height: 570px }
+#over { border: 5px solid var(--gold); border-radius: 8px; pointer-events: none; z-index: 5 }
+.at { position: absolute }
+button, input, select { font: inherit; color: inherit }
+:focus-visible { outline: 3px solid #fff; outline-offset: 1px }
+/* the boards */
+#text { left: 379px; top: 398px; width: 346px; height: 136px; padding: 0 12px; display: flex; flex-direction: column; justify-content: center; gap: 7px;
+  text-shadow: 0 1px 1px #000 }
+.carved { font: 700 24px/1.1 Rockwell, Cambria, Georgia, serif; text-transform: uppercase; color: #deb48c; text-shadow: 0 -1px 0 rgba(0,0,0,.85), 0 1px 0 rgba(255,255,255,.18), 1px 2px 3px #000 }
+#bar { height: 7px; border-radius: 4px; background: rgba(0,0,0,.55); overflow: hidden; box-shadow: 0 0 0 1px rgba(255,255,255,.14) }
+#bar i { display: block; height: 100%; width: 0; background: var(--gold); border-radius: 4px; transition: width .4s ease-out }
+#row { display: flex; justify-content: space-between; gap: 8px; font-variant-numeric: tabular-nums }
+.big { left: 47px; top: 438px; width: 114px; height: 92px; border: 0; border-radius: 8px; background: var(--gold); color: var(--night);
+  font: 400 40px/1 Impact, "Arial Narrow", sans-serif; letter-spacing: .8px; box-shadow: 0 2px 8px rgba(0,0,0,.5) }
+.big.small { font-size: 28px; line-height: 1.12 }
+.big:hover { background: #ffd35c } .big:active { background: #e8b01c } .big:disabled { opacity: .6 }
+.plank { left: 43px; width: 122px; border: 0; border-radius: 5px; background: rgba(0,0,0,.34); color: var(--bone); font: 700 13px var(--face); text-shadow: 0 1px 1px #000;
+  display: flex; align-items: center; justify-content: center; gap: 7px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12) }
+.plank:hover { background: rgba(0,0,0,.52) } .plank:disabled { opacity: .6 }
+.plank svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+.field { left: 546px; width: 172px; height: 30px; border-radius: 6px; border: 1px solid rgba(255,255,255,.22); background: #2a241d; padding: 0 9px; color: #fff; user-select: text }
+select.field { user-select: none; padding: 0 5px }
+.field:disabled { opacity: .6 }
+#menu { left: 43px; top: 246px; width: 236px; z-index: 4; padding: 5px; border-radius: 9px; background: #262a22; box-shadow: 0 8px 26px rgba(0,0,0,.65), 0 0 0 1px rgba(255,255,255,.14) }
+#menu button { display: block; width: 100%; text-align: left; border: 0; border-radius: 5px; background: none; padding: 5px 10px; font-weight: 400 }
+#menu button:hover, #menu button:focus { background: var(--gold); color: var(--night); outline: 0 }
+#menu hr { border: 0; border-top: 1px solid rgba(255,255,255,.14); margin: 4px 8px }
+/* messages over the top of the picture, clear of the boards */
+#notices { left: 12px; right: 12px; top: 12px; z-index: 3; display: flex; flex-direction: column; gap: 8px }
+.notice { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 9px; background: rgba(18,22,15,.94); box-shadow: 0 3px 12px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.14); font-weight: 400 }
+.notice p { flex: 1; white-space: pre-line; overflow-wrap: anywhere; user-select: text }
+.notice button, #sheet .done { border: 0; border-radius: 6px; padding: 5px 12px; background: rgba(255,255,255,.16); white-space: nowrap }
+.notice button:hover { background: rgba(255,255,255,.28) }
+.notice .go, #sheet .done { background: var(--gold); color: var(--night); font-weight: 600 } .notice .go:hover { background: #ffd35c }
+#sheet { position: absolute; inset: 0; z-index: 6; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center }
+#sheet > div { width: 520px; padding: 20px 24px; border-radius: 12px; background: #1c2118; box-shadow: 0 12px 40px #000, 0 0 0 1px rgba(255,255,255,.14); font-weight: 400 }
+#sheet table { width: 100%; border-collapse: collapse; margin: 12px 0 } #sheet td { padding: 4px 0; vertical-align: top } #sheet td:first-child { width: 170px; color: var(--gold); font-weight: 600 }
+#sheet .done { float: right }
+</style>
+</head>
+<body>
+<canvas id="art" role="img" aria-label="Deer Avenger 3D"></canvas>
+<div id="over" hidden></div>
+<div id="text" class="at" aria-live="polite">
+  <div class="carved" id="title"></div>
+  <p id="message"></p>
+  <div id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+  <div id="row"><span id="step"></span><span id="percent"></span></div>
+</div>
+<div id="controls" hidden>
+  <input id="player" class="at field" style="top:406px" maxlength="19" aria-label="Name" placeholder="Bambo" spellcheck="false">
+  <select id="screen" class="at field" style="top:451px" aria-label="Display"></select>
+  <select id="fps" class="at field" style="top:498px" aria-label="Frame rate"><option value="30">30 fps</option><option value="60">60 fps</option><option value="120">120 fps</option></select>
+  <button id="sound" class="at plank" style="top:328px;height:52px"></button>
+  <button id="more" class="at plank" style="top:384px;height:45px" aria-haspopup="menu"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/></svg>More</button>
+</div>
+<button id="cancel" class="at plank" style="top:384px;height:45px" hidden><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>Cancel</button>
+<button id="big" class="at big"></button>
+<div id="menu" class="at" role="menu" hidden>
+  <button role="menuitem" data-do="controls">Controls…</button><hr>
+  <button role="menuitem" data-do="saves">Show Saves</button>
+  <button role="menuitem" data-do="logs">Show Logs</button><hr>
+  <button role="menuitem" data-do="pick">Build Again from Disc Image…</button>
+  <button role="menuitem" data-do="remove">Remove Built Game…</button>
+</div>
+<div id="notices" class="at">
+  <div class="notice" id="problem" role="alert" hidden><p></p><button data-do="logs">Show Logs</button><button data-do="dismiss" class="go">OK</button></div>
+  <div class="notice" id="outdated" hidden><p>This launcher can build a newer version of the game. Your saves are kept.</p><button data-do="pick" class="go">Update from Disc Image…</button></div>
+</div>
+<div id="sheet" role="dialog" aria-modal="true" aria-label="Controls" hidden><div>
+  <div class="carved">Controls</div>
+  <table>
+    <tr><td>Arrow keys</td><td>Walk and turn. In a hunt you run; hold Shift to slow down</td></tr>
+    <tr><td>Mouse, click</td><td>Aim, fire. In the cabin: calendar, weapon rack, TV, Hunt door</td></tr>
+    <tr><td>Crosshair icon</td><td>Take aim</td></tr>
+    <tr><td>Right-click</td><td>While aiming: the scope, if the gun has one, then stop aiming</td></tr>
+    <tr><td>C, L</td><td>Call, lure</td></tr>
+    <tr><td>1, 2, 3</td><td>Tracking, magnet and atomic fart</td></tr>
+    <tr><td>Delete</td><td>Back to the cabin, or keep playing</td></tr>
+    <tr><td>F1</td><td>Settings: picture, sound, walking speed, keys, cheats</td></tr>
+    <tr><td>Alt+Enter</td><td>Full screen or a window</td></tr>
+    <tr><td>Esc</td><td>Skip a video, or ask to quit</td></tr>
+  </table>
+  <button class="done">Done</button>
+</div></div>
+<script>
+'use strict';
+const $ = id => document.getElementById(id), host = window.chrome && chrome.webview;
+const tell = (cmd, more) => host && host.postMessage(Object.assign({ cmd }, more));
+let state = { phase: 'needsDisc' }, picture = null, shownUrl = null;
+
+/* ---- artwork, from Art.swift; its numbers are points of the 760 x 570 window */
+const boards = [[20, 310, 172, 246], [360, 376, 382, 176]];
+function random(seed) {                         // the same sequence as the Mac's
+  let s = BigInt(seed); const mask = (1n << 64n) - 1n;
+  return (low, high) => { s = (s * 6364136223846793005n + 1442695040888963407n) & mask; return low + (high - low) * Number(s >> 40n) / 16777216; };
+}
+const rgb = (r, g, b, a = 1) => `rgba(${r * 255 | 0},${g * 255 | 0},${b * 255 | 0},${a})`;
+function gradient(c, x0, y0, x1, y1, colors) { const g = c.createLinearGradient(x0, y0, x1, y1); colors.forEach((k, i) => g.addColorStop(i / (colors.length - 1), k)); return g; }
+function jungle(c, w, h) {
+  c.save(); c.beginPath(); c.rect(0, 0, w, h); c.clip();
+  c.fillStyle = gradient(c, 0, 0, w, h, [rgb(.03, .20, .08), rgb(.08, .36, .14), rgb(.02, .14, .07)]); c.fillRect(0, 0, w, h);
+  const next = random(5);
+  c.save(); c.filter = `blur(${h * .022 * devicePixelRatio}px)`;
+  for (let i = 0; i < 90; i++) {
+    const light = i % 3 === 0;
+    c.fillStyle = light ? rgb(next(.20, .55), next(.55, .80), next(.10, .25), .42) : rgb(.01, next(.08, .26), next(.05, .12), .6);
+    c.save(); c.translate(next(0, w), next(0, h)); c.rotate(next(-.9, .9)); c.scale(next(.5, 1.6), next(.3, 1));
+    c.beginPath(); c.arc(0, 0, h * next(.03, .12), 0, 7); c.fill(); c.restore();
+  }
+  c.restore();
+  for (let i = 0; i < 34; i++) {                // leaves close to the viewer, along the top corners
+    const x = i % 2 === 0 ? next(-20, w * .34) : next(w * .66, w + 20), l = h * next(.10, .24);
+    c.save(); c.translate(x, next(-24, 10)); c.rotate(next(-.8, .8));
+    c.fillStyle = rgb(.01, next(.07, .17), .05);
+    c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(l * .2, l * .45, 0, l); c.quadraticCurveTo(-l * .2, l * .45, 0, 0); c.fill(); c.restore();
+  }
+  c.restore();
+}
+function board(c, x0, y0, w, h, planks = 3) {
+  c.save(); c.translate(x0, y0);
+  const log = Math.min(w, h) * .115, next = random(Math.floor(w * 7 + h)), a = log * .6, iw = w - log * 1.2, ih = h - log * 1.2;
+  c.save(); c.beginPath(); c.rect(a, a, iw, ih); c.clip();
+  c.fillStyle = rgb(.23, .15, .09); c.fillRect(a, a, iw, ih);
+  for (let i = 0; i < Math.floor(ih * 1.5); i++) {
+    const y = next(a, a + ih), x = next(a - 40, a + iw), l = next(20, 130);
+    c.beginPath(); c.moveTo(x, y); c.bezierCurveTo(x + l * .3, y + next(-4, 4), x + l * .7, y + next(-4, 4), x + l, y + next(-2, 2));
+    c.strokeStyle = next(0, 1) > .5 ? rgb(.42, .29, .17, next(.12, .38)) : rgb(0, 0, 0, next(.12, .38)); c.lineWidth = next(.5, 1.6); c.stroke();
+  }
+  for (let i = 1; i < planks; i++) {
+    const y = a + ih * i / planks;
+    c.fillStyle = 'rgba(0,0,0,.75)'; c.fillRect(a, y, iw, 1.6); c.fillStyle = 'rgba(255,255,255,.16)'; c.fillRect(a, y + 1.6, iw, .8);
+  }
+  c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = 14; c.strokeRect(a, a, iw, ih); c.restore();
+  const beam = (x, y, x2, y2) => {
+    const l = Math.hypot(x2 - x, y2 - y);
+    c.save(); c.translate(x, y); c.rotate(Math.atan2(y2 - y, x2 - x));
+    c.beginPath(); c.roundRect(0, -log / 2, l, log, log * .35);
+    c.save(); c.shadowColor = 'rgba(0,0,0,.7)'; c.shadowBlur = 6 * devicePixelRatio; c.shadowOffsetX = 1; c.shadowOffsetY = 2;
+    c.fillStyle = gradient(c, 0, -log / 2, 0, log / 2, [rgb(.58, .38, .27), rgb(.36, .22, .16), rgb(.13, .07, .05)]); c.fill(); c.restore();
+    c.clip();
+    for (let i = 0; i < Math.floor(l * .9); i++) {
+      const px = next(0, l), py = next(-log / 2, log / 2), piece = next(3, 14);
+      c.beginPath(); c.moveTo(px, py); c.lineTo(px + piece, py + next(-1.5, 1.5));
+      c.strokeStyle = next(0, 1) > .45 ? rgb(0, 0, 0, next(.15, .5)) : rgb(.75, .52, .38, next(.15, .5)); c.lineWidth = next(.6, 1.8); c.stroke();
+    }
+    c.restore();
+  };
+  const m = log * .62;
+  beam(0, m, w, m); beam(0, h - m, w, h - m); beam(m, 0, m, h); beam(w - m, 0, w - m, h);
+  c.restore();
+}
+function stag(c, x0, y0, w, h) {
+  const s = Math.min(w, h), X = (x, side = 1) => x0 + w / 2 + x * s * side, Y = y => y0 + y * s;
+  const hide = rgb(.50, .25, .09), dark = rgb(.17, .08, .03);
+  c.save(); c.lineJoin = 'round';
+  for (const k of [1, -1]) {
+    const antler = new Path2D();
+    antler.moveTo(X(.07, k), Y(.42)); antler.bezierCurveTo(X(.22, k), Y(.36), X(.52, k), Y(.32), X(.44, k), Y(.02));
+    for (const [a, b, d, e, f, g] of [[.21, .35, .20, .24, .13, .13], [.33, .29, .33, .17, .26, .05], [.42, .20, .50, .16, .50, .08]]) {
+      antler.moveTo(X(a, k), Y(b)); antler.quadraticCurveTo(X(d, k), Y(e), X(f, k), Y(g));
+    }
+    c.lineCap = 'round'; c.strokeStyle = 'rgba(0,0,0,.85)'; c.lineWidth = s * .052; c.stroke(antler);
+    c.strokeStyle = gradient(c, 0, Y(0), 0, Y(.45), [rgb(.78, .70, .40), rgb(.36, .34, .12)]); c.lineWidth = s * .034; c.stroke(antler);
+    const ear = new Path2D();
+    ear.moveTo(X(.12, k), Y(.47)); ear.quadraticCurveTo(X(.26, k), Y(.38), X(.37, k), Y(.45)); ear.quadraticCurveTo(X(.27, k), Y(.57), X(.13, k), Y(.55)); ear.closePath();
+    c.fillStyle = hide; c.fill(ear); c.strokeStyle = 'rgba(0,0,0,.85)'; c.lineWidth = s * .01; c.stroke(ear);
+  }
+  const head = new Path2D();
+  head.moveTo(X(0), Y(.38)); head.bezierCurveTo(X(.12), Y(.38), X(.18), Y(.46), X(.17), Y(.56)); head.bezierCurveTo(X(.16), Y(.70), X(.10), Y(.74), X(.085), Y(.86));
+  head.quadraticCurveTo(X(.08), Y(.95), X(0), Y(.95)); head.quadraticCurveTo(X(-.08), Y(.95), X(-.085), Y(.86));
+  head.bezierCurveTo(X(-.10), Y(.74), X(-.16), Y(.70), X(-.17), Y(.56)); head.bezierCurveTo(X(-.18), Y(.46), X(-.12), Y(.38), X(0), Y(.38));
+  c.fillStyle = gradient(c, X(-.15), Y(.4), X(.16), Y(.95), [rgb(.72, .38, .12), hide, dark]); c.fill(head);
+  c.save(); c.clip(head);
+  c.save(); c.filter = `blur(${s * .012 * devicePixelRatio}px)`; c.fillStyle = rgb(.92, .78, .48, .75);
+  c.beginPath(); c.moveTo(X(-.035), Y(.52)); c.lineTo(X(.035), Y(.52)); c.lineTo(X(.075), Y(.96)); c.lineTo(X(-.075), Y(.96)); c.fill(); c.restore();
+  c.fillStyle = gradient(c, 0, Y(.42), 0, Y(.53), [rgb(.92, .20, .16), rgb(.55, .05, .06)]);
+  c.beginPath(); c.moveTo(X(-.2), Y(.46)); c.quadraticCurveTo(X(0), Y(.40), X(.2), Y(.46)); c.lineTo(X(.2), Y(.525)); c.quadraticCurveTo(X(0), Y(.47), X(-.2), Y(.525)); c.fill();
+  c.restore();
+  c.strokeStyle = 'rgba(0,0,0,.9)'; c.lineWidth = s * .012; c.stroke(head);
+  for (const k of [1, -1]) {
+    c.fillStyle = rgb(.80, .92, .42); c.beginPath(); c.moveTo(X(.035, k), Y(.605)); c.lineTo(X(.128, k), Y(.565)); c.quadraticCurveTo(X(.115, k), Y(.645), X(.035, k), Y(.605)); c.fill();
+    c.fillStyle = '#000'; c.beginPath(); c.ellipse(X(.082, k), Y(.598), s * .012, s * .013, 0, 0, 7); c.fill();
+    c.strokeStyle = '#000'; c.lineWidth = s * .022; c.beginPath(); c.moveTo(X(.026, k), Y(.603)); c.lineTo(X(.138, k), Y(.553)); c.stroke();
+  }
+  c.fillStyle = rgb(.06, .06, .05); c.beginPath(); c.moveTo(X(-.06), Y(.835)); c.quadraticCurveTo(X(0), Y(.80), X(.06), Y(.835)); c.quadraticCurveTo(X(.05), Y(.89), X(0), Y(.90));
+  c.quadraticCurveTo(X(-.05), Y(.89), X(-.06), Y(.835)); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.ellipse(X(-.017), Y(.838), s * .013, s * .006, 0, 0, 7); c.fill();
+  c.restore();
+}
+/* Windows has no font like the Mac's slab letters, so DEER is drawn: 68 wide, 106 high each. */
+const D = 'M0 0H42Q68 0 68 30V76Q68 106 42 106H0V88H9V18H0ZM31 18V88H37Q45 88 45 78V28Q45 18 37 18Z';
+const E = 'M0 0H65V34H49V18H31V43H51V62H31V88H49V71H65V106H0V88H9V18H0Z';
+const R = 'M0 0H42Q66 0 66 26V36Q66 54 53 59L63 88H71V106H46L32 63H31V88H40V106H0V88H9V18H0ZM31 18V46H36Q44 46 44 38V27Q44 18 36 18Z';
+function lettering(c) {
+  const px = devicePixelRatio;
+  c.save(); c.translate(27, 21);
+  [D, E, E, R].forEach((d, i) => {
+    const p = new Path2D(d);
+    c.save(); c.translate(i * 70.5, 0);
+    c.save(); c.shadowColor = 'rgba(0,0,0,.7)'; c.shadowBlur = 14 * px; c.shadowOffsetY = 4 * px; c.translate(4, 4); c.fillStyle = '#000'; c.fill(p, 'evenodd'); c.restore();
+    c.fillStyle = '#fff'; c.fill(p, 'evenodd'); c.restore();
+  });
+  c.restore();
+  c.save(); c.translate(306, 158); c.rotate(-7.5 * Math.PI / 180); c.font = '700 104px "Segoe Print", "Comic Sans MS", cursive';
+  const wide = c.measureText('Avenger').width; c.scale(412 / wide, 1); c.lineJoin = 'round';
+  c.save(); c.shadowColor = 'rgba(0,0,0,.85)'; c.shadowBlur = 12 * px; c.strokeStyle = '#1a1206'; c.lineWidth = 9; c.strokeText('Avenger', 0, 0); c.restore();
+  c.fillStyle = gradient(c, 0, -80, 0, 22, [rgb(1, .90, .25), rgb(.95, .55, .08)]); c.strokeStyle = c.fillStyle; c.lineWidth = 3; c.strokeText('Avenger', 0, 0); c.fillText('Avenger', 0, 0); c.restore();
+  c.save(); c.translate(629, 253); c.rotate(12 * Math.PI / 180); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 14 * px; c.shadowOffsetY = 4 * px;
+  c.fillStyle = rgb(.87, .95, .88); c.beginPath(); c.roundRect(-66, -64, 132, 128, [6, 26, 8, 30]); c.fill(); c.shadowColor = 'transparent';
+  c.fillStyle = rgb(.80, .12, .10); c.font = '400 104px Impact, "Arial Black", sans-serif'; c.textAlign = 'center'; c.fillText('3D', 0, 43); c.restore();
+}
+/* The player's own picture: 500 x 375. Bare planks from beside the printed labels are painted over them, mirrored so the grain
+ * meets itself, for the screens that show text there. */
+function paint() {
+  const art = $('art'), scale = devicePixelRatio; art.width = 760 * scale; art.height = 570 * scale;
+  const c = art.getContext('2d'); c.scale(scale, scale); c.imageSmoothingQuality = 'high';
+  if (picture && state.phase !== 'needsDisc') {          // without a game: the drawn artwork, also after a cancelled build
+    c.scale(760 / 500, 570 / 375); c.drawImage(picture, 0, 0, 500, 375);
+    if (state.phase !== 'ready' && state.phase !== 'playing') { c.translate(249 + 116, 262); c.scale(-1, 1); c.drawImage(picture, 360, 262, 116, 90, 0, 0, 116, 90); }
+    return;
+  }
+  jungle(c, 760, 570); lettering(c); stag(c, 50, 158, 450, 390); boards.forEach(b => board(c, ...b));
+}
+
+/* make_icon.sh takes a picture of ?icon: the Mac's AppMark. */
+function mark(s) {
+  const art = $('art'), px = devicePixelRatio, deer = document.createElement('canvas'); document.body.style.background = document.documentElement.style.background = 'none';
+  for (const e of document.body.children) e.hidden = e !== art;
+  for (const c of [art, deer]) { c.width = c.height = s * px; } art.style.width = art.style.height = s + 'px';
+  const c = art.getContext('2d'), d = deer.getContext('2d'); c.scale(px, px); d.scale(px, px);
+  c.beginPath(); c.roundRect(0, 0, s, s, s * .225); c.clip();
+  jungle(c, s, s); board(c, -s * .03, s * .75, s * 1.06, s * .3, 1);
+  stag(d, 0, s * .07, s, s * .88); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = s * .06 * px; c.shadowOffsetY = s * .01 * px; c.drawImage(deer, 0, 0, s, s);
+}
+
+/* ---- the screens */
+const speaker = '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>';
+function show() {
+  const p = state.phase, ready = p === 'ready' || p === 'playing', building = p === 'building';
+  $('controls').hidden = !ready; $('text').hidden = ready; $('cancel').hidden = !building; $('big').hidden = building;
+  $('title').textContent = building ? 'Loading…' : 'Load your disc';
+  $('message').hidden = building; $('bar').hidden = $('row').hidden = !building;
+  $('message').textContent = 'Choose an ISO image of your own Deer Avenger 3D CD, or drop it here. The game is then built on this PC in a minute or two.';
+  $('big').textContent = p === 'playing' ? 'PLAYING' : ready ? 'PLAY' : 'CHOOSE DISC'; $('big').className = 'at big' + (p === 'ready' ? '' : ' small');
+  for (const e of [$('big'), ...$('controls').children]) e.disabled = p === 'playing';
+  $('sound').innerHTML = state.sound === '1' ? speaker + '<path d="M16 9q2 3 0 6M19 6q4 6 0 12"/></svg>Sound On' : speaker + '<path d="M16 9l6 6M22 9l-6 6"/></svg>Sound Off';
+  $('problem').hidden = !state.problem; $('problem').firstElementChild.textContent = state.problem || '';
+  $('outdated').hidden = !state.outdated || building;
+  if (!ready) $('menu').hidden = true;
+  paint();
+}
+function read(s) {
+  const was = state.phase; state = s;
+  if (document.activeElement !== $('player')) $('player').value = s.player;
+  const sizes = [[640, 480], [800, 600], [960, 720], [1280, 960], [1600, 1200]].filter(z => z[0] <= s.width && z[1] <= s.height).map(z => [z.join('x'), z.join(' × ') + ' window']);
+  $('screen').replaceChildren(...sizes.concat([['full', 'Full screen']]).map(([v, t]) => new Option(t, v)));
+  $('screen').value = s.screen; if (!$('screen').value) { $('screen').value = '960x720'; if (!$('screen').value) $('screen').selectedIndex = 0; }
+  $('fps').value = s.fps;
+  if (s.phase === 'building' && was !== 'building') progress(0, 'Reading the disc image');
+  if (s.picture !== shownUrl) {
+    shownUrl = s.picture;
+    if (s.picture) { const i = new Image(); i.onload = () => { picture = i; paint(); }; i.src = s.picture; } else picture = null;
+  }
+  show();
+}
+function progress(percent, step) {
+  $('bar').firstElementChild.style.width = percent + '%'; $('bar').setAttribute('aria-valuenow', percent); $('step').textContent = step; $('percent').textContent = percent + '%';
+}
+const act = what => { $('menu').hidden = true; if (what === 'controls') { $('sheet').hidden = false; $('sheet').querySelector('.done').focus(); } else tell(what); };
+document.querySelectorAll('[data-do]').forEach(b => b.onclick = () => act(b.dataset.do));
+$('big').onclick = () => { if (state.phase === 'ready') { save(); tell('play'); } else tell('pick'); };
+$('cancel').onclick = () => tell('cancel');
+const save = () => tell('set', { player: $('player').value.trim() || 'Bambo', screen: $('screen').value, fps: $('fps').value, sound: state.sound });
+$('player').onchange = $('screen').onchange = $('fps').onchange = save;
+$('sound').onclick = () => { state.sound = state.sound === '1' ? '0' : '1'; save(); show(); };
+$('more').onclick = e => { e.stopPropagation(); $('menu').hidden = !$('menu').hidden; if (!$('menu').hidden) $('menu').firstElementChild.focus(); };
+$('sheet').querySelector('.done').onclick = () => $('sheet').hidden = true;
+document.onclick = e => { if (!$('menu').contains(e.target)) $('menu').hidden = true; };
+document.onkeydown = e => {
+  const items = [...$('menu').querySelectorAll('button')], at = items.indexOf(document.activeElement);
+  if (e.key === 'Escape') { $('menu').hidden = $('sheet').hidden = true; }
+  else if (!$('menu').hidden && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { items[(at + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus(); e.preventDefault(); }
+  else if (e.key === 'Enter' && (document.activeElement === document.body || document.activeElement === $('player')) && $('sheet').hidden && !$('big').hidden) { $('player').blur(); $('big').click(); }
+  else if (e.key === 'F5' || (e.ctrlKey && 'rpfsu'.includes(e.key))) e.preventDefault();
+};
+matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener('change', () => location.reload());
+if (location.search === '?icon') mark(512);
+else if (host) {
+  host.addEventListener('message', e => {
+    const m = e.data;
+    if (m.type === 'state') read(m); else if (m.type === 'progress') progress(m.percent, m.step); else if (m.type === 'over') $('over').hidden = !m.on;
+  });
+  show(); tell('ready');
+} else read({ phase: new URLSearchParams(location.search).get('phase') || 'needsDisc', player: 'Bambo', screen: '960x720', fps: '60', sound: '1', width: 1900, height: 1000,
+  picture: new URLSearchParams(location.search).get('picture') || '', problem: new URLSearchParams(location.search).get('problem') || '', outdated: false });
+</script>
+</body>
+</html>

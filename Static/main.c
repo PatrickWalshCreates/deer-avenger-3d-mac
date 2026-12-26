@@ -65,14 +65,12 @@ static int game_main(void*arg){
 static int find_files(const char*title,char*images,size_t size){
 #ifdef _WIN32
  char game[PATH_MAX];
+ host_set_app_folder("");        // %LOCALAPPDATA%\\Deer Avenger 3D
  if(compat_beside_exe("game",game,sizeof game)){
   if(host_init(title)!=0)return 0;
   if(!getenv("NFSPC_HEADLESS")){
-   // The kit takes a program without a console for one in a terminal, and would leave the log unwritten.
-   char log[PATH_MAX],old[PATH_MAX];const char*logs=host_dir("logs");
-   snprintf(log,sizeof log,"%s/game.log",logs);snprintf(old,sizeof old,"%s/game.prev.log",logs);
-   if(!getenv("NFSPC_LOG_STDERR")){compat_rename(log,old);port_log(log);setenv("NFSPC_LOG_STDERR","1",1);}
-   crash_install(getenv("DA3_LAUNCHER"));
+   setenv("NFSPC_NO_ERROR_BOX","1",1); // the launcher explains it
+   crash_install(getenv("DA3_LAUNCHER")?getenv("DA3_LAUNCHER"):"");
   }
   return snprintf(images,size,"%s/images",game)<(int)size&&strlcpy(win32_save_dir,host_dir("save"),1024)<1024&&snprintf(win32_game_dir,1024,"%s/disc",game)<1024;
  }

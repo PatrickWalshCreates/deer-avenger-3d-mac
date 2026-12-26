@@ -58,7 +58,8 @@ static void present(void){
  previous=host_ticks_ns();
  }
  host_present_rgba(&shown[0][0],WIDTH,HEIGHT,WIDTH,4.f/3);
- ++frames;pointer_frame();sound_command(0,NULL,12,0,0,0);menu_pause();
+ ++frames;if(frames==400&&getenv("DA3_SELFTEST")&&!strcmp(getenv("DA3_SELFTEST"),"late crash"))*(volatile int*)8=0;
+ pointer_frame();sound_command(0,NULL,12,0,0,0);menu_pause();
  if(getenv("INPUT_TRACE")&&frames%10==0){extern void win32_cursor(int*,int*,uint32_t*);int x,y;unsigned b;win32_cursor(&x,&y,&b);fprintf(stderr,"[mouse] frame %u xy=%d,%d buttons=%x CK=%x\n",frames,x,y,b,rd32(0x100ed6d4));}
  if(getenv("INPUT_TRACE")&&frames%10==0)fprintf(stderr,"[input] %u W=%d up=%d events=%u code=%x value=%x stateW=%u stateUp=%u\n",frames,host_key_down(87),host_key_down(38),rd32(0x100ed7a0),rd32(0x100ed700),rd32(0x100ed704),M[0x100ed1d4+17],M[0x100ed1d4+200]);
  if(frames<=3||frames%60==0)fprintf(stderr,"[frame %u] %u draws %u triangles %u pixels viewport %ux%u\n",frames,draws,triangles,pixels,viewport[3],viewport[4]);

@@ -1,7 +1,8 @@
-# Your disc, and everything made from it, stays on your Mac
+# Your disc, and everything made from it, stays on your computer
 *.iso
 *.app/
 *.dmg
+*.exe
 work/
 .DS_Store
 __pycache__/

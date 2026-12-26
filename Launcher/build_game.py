@@ -30,8 +30,11 @@ def sha256(path):
 def read_disc(iso, disc, manifest):
     say(2, 'Reading the disc image')
     disc.mkdir(parents=True)
-    run(['/usr/bin/bsdtar', 'xf', iso, '-C', disc, 'CDDATA', 'Setup.EXE', 'DA3.id'],
-        'This isn’t a Deer Avenger 3D disc image, or the file is damaged.')
+    # Windows has bsdtar too. It gets the image as its input there: names in other alphabets don't survive its command line.
+    tar = [Path(os.environ['SystemRoot'], 'System32/tar.exe'), 'xf', '-'] if os.name == 'nt' else ['/usr/bin/bsdtar', 'xf', iso]
+    with iso.open('rb') as image:
+        run(tar + ['CDDATA', 'Setup.EXE', 'DA3.id'], 'This isn’t a Deer Avenger 3D disc image, or the file is damaged.',
+            cwd=disc, stdin=image, creationflags=0x08000000 if os.name == 'nt' else 0)
     say(8, 'Checking the disc')
     wrong = [name for name, digest in manifest['files'].items()
              if not (disc / name).is_file() or sha256(disc / name) != digest]

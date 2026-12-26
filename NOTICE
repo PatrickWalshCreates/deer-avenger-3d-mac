@@ -1,4 +1,4 @@
-Deer Avenger 3D for Apple Silicon
+Deer Avenger 3D for Apple Silicon and Windows
 Unofficial fan project, GPL-3.0-or-later (see LICENSE).
 
 Built on Need for Speed Classics PC for Mac 0.1.2, Copyright (C) 2026 Oleksandr Kostenko and contributors,
@@ -12,4 +12,9 @@ The released app also includes, unchanged:
 The runtime also contains Dear ImGui (MIT) and Roboto (Apache-2.0).
 Their license texts are in the app under Contents/Resources/kit/licenses.
 
-No game code or data is part of this project or its releases. The game is built on the player's Mac from their own disc.
+The Windows version is built on a fork of the same project, GPL-3.0-or-later, which adds the Windows runtime, launcher and
+setup program: https://github.com/PatrickWalshCreates/nfs-classics-pc-recompile
+Its setup program also includes Zig with LLVM and MinGW-w64, Python and Microsoft's WebView2 loader, and no MoltenVK. Their
+license texts are in kit\licenses in the installed folder.
+
+No game code or data is part of this project or its releases. The game is built on the player's computer from their own disc.

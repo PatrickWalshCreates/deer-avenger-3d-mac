@@ -9,7 +9,8 @@ if [[ "$(uname)" == Darwin ]]; then
  run_(){ run "$@" & }                      # several games at once
 else
  PATH="$(cygpath "$PWD")/work/static:$PATH"  # SDL3.dll
- KIT="${KIT:-$LOCALAPPDATA/Programs/Need for Speed Classics/kit}"
+ export KIT="${KIT:-$PWD/../nfs-kit/build/win/kit}"  # tools/win_kit.py of the NFS Classics fork makes it
+ mkdir -p work/player; export LOCALAPPDATA="$(cygpath -w "$PWD/work/player")"  # never the player's own saves
  python3(){ "$KIT/python/python.exe" -X utf8 "$@"; }
  build(){ python3 Static/win/build.py; }
  png(){ python3 Static/win/png.py "$1" "$2"; }
