@@ -1,12 +1,25 @@
-# Deer Avenger 3D for Apple Silicon
+# Deer Avenger 3D for Apple Silicon and Windows
 
-Play your own copy of *Deer Avenger 3D* natively on an Apple Silicon Mac. No Windows, Wine or Rosetta.
+Play your own copy of *Deer Avenger 3D* as a native program on an Apple Silicon Mac or a modern 64-bit Windows PC, rebuilt in C from your disc. No emulator, Wine or Rosetta.
 
 ![The launcher's first screen](docs/launcher.png)
 
-This is an unofficial fan project. **It contains no game files.** You need an ISO image of your own English Deer Avenger 3D CD. The launcher translates the original program from that disc into Apple Silicon code and builds the game on your Mac.
+This is an unofficial fan project. **It contains no game files.** You need an ISO image of your own English Deer Avenger 3D CD. The launcher translates the original program from that disc into code for your computer and builds the game there.
 
-## Install
+| | Status |
+| --- | --- |
+| Apple Silicon Mac | [Download the latest release](../../releases/latest) |
+| 64-bit Windows 10 and 11 | Playable. The setup program isn't released yet; the source is on the [`windows` branch](../../tree/windows) |
+
+## About
+
+The original 32-bit Windows game, translated to C and compiled to run natively on Apple Silicon and 64-bit Windows.
+
+The translation is made on your computer, from your own disc. C code written for this project then takes the place of the old Windows and DirectX parts the game relied on: picture, sound, text, input and files. The game's own engine and logic stay as they were.
+
+By PatrickWalshCreates. Built with the original [NFS Classics for Apple Silicon](https://github.com/sanyokkua/nfs-classics-pc-recompile) project by Oleksandr Kostenko (sanyokkua), with inspiration from my father and guidance from a very helpful AI.
+
+## Install on a Mac
 
 1. Download **Deer-Avenger-3D-Mac.dmg** from [Releases](../../releases/latest) and drag the app to Applications.
 2. Open it. The app isn't notarized by Apple, so macOS blocks it the first time. Open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
@@ -15,9 +28,19 @@ This is an unofficial fan project. **It contains no game files.** You need an IS
 
 You need an Apple Silicon Mac, macOS 15 or later, and 1.5 GB of free space while building. The finished game takes about 290 MB. It has been tested on one Mac so far, so reports from others are welcome.
 
-### Updating
+## Install on Windows
 
-Replace the app with the new one, open it, click **Update from Disc Image…** and select your ISO again. Your saves and settings are kept.
+The setup program will be on the Releases page with the next version. Once it is there:
+
+1. Run **Deer-Avenger-3D-Windows-Setup.exe**. It needs no administrator. The program isn't signed, so Windows may say it protected your PC: click **More info → Run anyway**.
+2. Open **Deer Avenger 3D** from the Start menu, click **Choose Disc** and select your ISO.
+3. After a minute or two, click **Play**.
+
+You need 64-bit Windows 10 or 11, a graphics card with a Vulkan driver, and 2 GB of free space while building. Everything needed to build is in the setup program. It has been tested on one Windows 11 PC so far.
+
+## Updating
+
+Replace the app with the new one (on Windows, run the new setup program), open it, click **Update from Disc Image…** and select your ISO again. Your saves and settings are kept.
 
 ## Controls
 
@@ -33,6 +56,7 @@ Replace the app with the new one, open it, click **Update from Disc Image…** a
 | Hunt | 1, 2, 3 | Tracking, magnet and atomic fart |
 | Hunt | Delete | Back to the cabin, or keep playing |
 | Anywhere | F1 | Settings: picture, sound, walking speed, keys, cheats. The game waits while it is open |
+| Anywhere | Alt+Enter (Windows) | Full screen or a window |
 | Anywhere | Esc | Skip a video, or ask to quit |
 
 ## What works, and what doesn't yet
@@ -46,7 +70,7 @@ The **Cheats** page of the same menu unlocks every gun, keeps Bambo alive, makes
 
 When you report a problem, attach `last-crash.log` from **More → Show Logs**. Please don't post game files.
 
-Saves are in `~/Library/Application Support/Deer Avenger 3D/save`. Removing the app or rebuilding the game keeps them.
+Saves are in `~/Library/Application Support/Deer Avenger 3D/save`, on Windows in `%LOCALAPPDATA%\Deer Avenger 3D\save`. Removing the app or rebuilding the game keeps them.
 
 ## How it works
 
@@ -54,9 +78,7 @@ Saves are in `~/Library/Application Support/Deer Avenger 3D/save`. Removing the 
 
 To build the launcher, install the Command Line Tools and version 0.1.2 of that project's installer app, then run `Launcher/package.sh`. `Launcher/test.sh <disc.iso>` tests the result from start to finish. To work on the game code, put the disc image next to this file as `Deer Avenger 3.iso`, run `python3 Static/recompile.py` once, then `Static/test.sh` and the other `Static/*-test.sh` scripts.
 
-## Credits
-
-By PatrickWalshCreates. Built with the original [NFS Classics for Apple Silicon](https://github.com/sanyokkua/nfs-classics-pc-recompile) project by Oleksandr Kostenko (sanyokkua), with inspiration from my father and guidance from a very helpful AI.
+The Windows version shares this code and is on the `windows` branch. [`Static/port.h`](https://github.com/PatrickWalshCreates/deer-avenger-3d-mac/blob/windows/Static/port.h) and [`Static/win`](https://github.com/PatrickWalshCreates/deer-avenger-3d-mac/tree/windows/Static/win) hold what differs in the game, [`Launcher/win`](https://github.com/PatrickWalshCreates/deer-avenger-3d-mac/tree/windows/Launcher/win) the launcher, build script and setup program. Its runtime and compiler come from [a fork of that project](https://github.com/PatrickWalshCreates/nfs-classics-pc-recompile): `tools/win_kit.py` there makes the kit. With Git Bash and `KIT` set to that folder, `Static/test.sh` and the others build and check the game, `Launcher/win/package.sh` makes the setup program, and `Launcher/win/test.sh <disc.iso>` tests the launcher.
 
 ## License
 
