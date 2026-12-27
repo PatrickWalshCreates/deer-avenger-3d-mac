@@ -41,6 +41,7 @@ footer{font-size:.92rem;text-shadow:0 1px 4px #000,0 0 12px #000}
 <p>Bring your own disc. The launcher translates the original game to C and builds it as a native 64-bit program, right on your computer.</p>
 <a class="get" data-repo="releases/latest/download/Deer-Avenger-3D-Mac.dmg" href="https://github.com">Download for Mac</a>
 <a class="get" data-repo="releases/latest/download/Deer-Avenger-3D-Windows-Setup.exe" href="https://github.com">Download for Modern Windows</a>
+<span class="small"><strong><a id="version" data-repo="releases/latest" href="https://github.com">Version 0.12.0</a></strong> for Mac and Windows</span>
 <span class="small">Free. Apple Silicon with macOS 15 or later, or 64-bit Windows 10 or 11.</span>
 </div>
 <img src="launcher.png" width="1520" height="1140" alt="The launcher, asking for a Deer Avenger 3D disc image">
@@ -100,6 +101,11 @@ footer{font-size:.92rem;text-shadow:0 1px 4px #000,0 0 12px #000}
 // GitHub Pages serves this at <owner>.github.io/<repository>/, which names the repository to link to.
 const owner = location.hostname.endsWith('.github.io') && location.hostname.split('.')[0], repo = location.pathname.split('/')[1];
 if (owner && repo) for (const a of document.querySelectorAll('[data-repo]')) a.href = `https://github.com/${owner}/${repo}/${a.dataset.repo}`;
+// The version above is the one when this page was written; ask GitHub for the newest. If that fails, the written one stays.
+if (owner && repo) fetch(`https://api.github.com/repos/${owner}/${repo}/releases/latest`).then(r => r.ok ? r.json() : Promise.reject()).then(r => {
+  const day = new Date(r.published_at).toLocaleDateString('en-US', {year: 'numeric', month: 'long', day: 'numeric'});
+  document.getElementById('version').textContent = `Version ${r.tag_name.replace(/^v/, '')}, ${day}`;
+}).catch(() => {});
 </script>
 </body>
 </html>

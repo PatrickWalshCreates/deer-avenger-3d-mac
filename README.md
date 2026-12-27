@@ -1,5 +1,7 @@
 # Deer Avenger 3D for Apple Silicon and Modern Windows
 
+[![Latest version](https://img.shields.io/github/v/release/PatrickWalshCreates/deer-avenger-3d-mac?label=version&color=ffc72e)](../../releases/latest)
+
 Play your own copy of *Deer Avenger 3D* as a native program on an Apple Silicon Mac or a modern 64-bit Windows PC, rebuilt in C from your disc. No emulator, Wine or Rosetta.
 
 ![The launcher's first screen](docs/launcher.png)
