@@ -4,7 +4,7 @@
 # WEBVIEW Microsoft's WebView2Loader.dll.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-VERSION=0.12.0; NAME='Deer Avenger 3D'
+VERSION=0.12.1; NAME='Deer Avenger 3D'
 KIT="${KIT:-$PWD/../nfs-kit/build/win/kit}"; DEPS="${DEPS:-$KIT/../deps}"
 WEBVIEW="${WEBVIEW:-$LOCALAPPDATA/Programs/Need for Speed Classics/WebView2Loader.dll}"
 out=work/release; mkdir -p "$out"; app=$(mktemp -d "$out/app.XXXXXX")

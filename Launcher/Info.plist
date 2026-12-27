@@ -5,8 +5,8 @@
 <key>CFBundleName</key><string>Deer Avenger 3D</string>
 <key>CFBundleIdentifier</key><string>deeravenger3dmac.launcher</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.12.0</string>
-<key>CFBundleVersion</key><string>4</string>
+<key>CFBundleShortVersionString</key><string>0.12.1</string>
+<key>CFBundleVersion</key><string>5</string>
 <key>CFBundleIconFile</key><string>AppIcon</string>
 <key>LSMinimumSystemVersion</key><string>15.0</string>
 <key>LSArchitecturePriority</key><array><string>arm64</string></array>
