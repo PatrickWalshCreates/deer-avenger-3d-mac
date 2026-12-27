@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Deer Avenger 3D for Apple Silicon</title>
-<meta name="description" content="Play your own copy of Deer Avenger 3D natively on an Apple Silicon Mac. Built from your disc, on your Mac.">
-<meta property="og:title" content="Deer Avenger 3D for Apple Silicon">
+<title>Deer Avenger 3D for Apple Silicon and Windows</title>
+<meta name="description" content="Play your own copy of Deer Avenger 3D natively on an Apple Silicon Mac or a 64-bit Windows PC. Rebuilt in C from your disc, on your computer.">
+<meta property="og:title" content="Deer Avenger 3D for Apple Silicon and Windows">
 <meta property="og:image" content="launcher.png">
 <link rel="icon" href="icon.png">
 <style>
@@ -25,7 +25,7 @@ a{color:var(--gold)}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
 .small{display:block;margin-top:.8rem;font-size:.95rem;text-shadow:0 1px 4px #000}
 .board{background:linear-gradient(var(--plank),var(--wood));border:14px solid var(--bark);border-radius:8px;box-shadow:inset 0 0 30px #000b,0 8px 24px #0009;padding:1.6rem 1.8rem;margin-bottom:1.75rem}
-.board p:last-child,.board ol,.board ul{margin-bottom:0}
+.board p{margin-top:0}.board p:last-child,.board ol,.board ul{margin-bottom:0}
 .board ol,.board ul{margin-top:0;padding-left:1.4rem}
 li{margin-bottom:.6rem}li::marker{color:var(--gold);font-weight:700}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:1.75rem}
@@ -37,16 +37,17 @@ footer{font-size:.92rem;text-shadow:0 1px 4px #000,0 0 12px #000}
 <main>
 <section class="hero">
 <div>
-<h1>Deer Avenger 3D, on Apple Silicon</h1>
-<p>Bring your own disc. The launcher rebuilds the original game as a native Mac app, right on your Mac.</p>
+<h1>Deer Avenger 3D, on Apple Silicon and Windows</h1>
+<p>Bring your own disc. The launcher translates the original game to C and builds it as a native 64-bit program, right on your computer.</p>
 <a class="get" data-repo="releases/latest/download/Deer-Avenger-3D-Mac.dmg" href="https://github.com">Download for Mac</a>
 <span class="small">Free. Apple Silicon, macOS 15 or later.</span>
+<span class="small"><strong>Windows 10 and 11, 64-bit:</strong> playable, and the setup program comes with the next release. The <a data-repo="tree/windows" href="https://github.com">source</a> is up now.</span>
 </div>
 <img src="launcher.png" width="1520" height="1140" alt="The launcher, asking for a Deer Avenger 3D disc image">
 </section>
 
 <section class="board">
-<h2>Get it running</h2>
+<h2>Get it running on a Mac</h2>
 <ol>
 <li>Drag the app from the disk image to Applications, then open it.</li>
 <li>macOS blocks it the first time, because the app isn’t notarized by Apple. Go to <strong>System Settings → Privacy &amp; Security</strong> and click <strong>Open Anyway</strong>.</li>
@@ -60,8 +61,8 @@ footer{font-size:.92rem;text-shadow:0 1px 4px #000,0 0 12px #000}
 <h2>What you need</h2>
 <ul>
 <li>An ISO image of your own English Deer Avenger 3D CD. No game files are included or offered here.</li>
-<li>A Mac with Apple Silicon.</li>
-<li>1.5 GB of free space while building. The finished game takes about 290 MB.</li>
+<li>A Mac with Apple Silicon and macOS 15 or later, or, once its setup program is out, a PC with 64-bit Windows 10 or 11 and a Vulkan graphics driver.</li>
+<li>1.5 GB of free space while building, 2 GB on Windows. The finished game takes about 290 MB.</li>
 </ul>
 </section>
 <section class="board">
@@ -75,8 +76,14 @@ footer{font-size:.92rem;text-shadow:0 1px 4px #000,0 0 12px #000}
 </section>
 </div>
 
+<section class="board">
+<h2>About</h2>
+<p>The original 32-bit Windows game, translated to C and compiled to run natively on Apple Silicon and 64-bit Windows. New C code takes the place of the old Windows and DirectX parts it relied on. The game’s own engine and logic stay as they were.</p>
+<p>By PatrickWalshCreates. Built with the original <a href="https://github.com/sanyokkua/nfs-classics-pc-recompile">NFS Classics for Apple Silicon</a> project by Oleksandr Kostenko (sanyokkua), with inspiration from my father and guidance from a very helpful AI.</p>
+</section>
+
 <footer>
-<p><a data-repo="" href="https://github.com">Source code</a> under GPL-3.0-or-later, built on <a href="https://github.com/sanyokkua/nfs-classics-pc-recompile">Need for Speed Classics PC for Mac</a>. Something wrong? <a data-repo="issues" href="https://github.com">Report it</a>.</p>
+<p><a data-repo="" href="https://github.com">Source code</a> under GPL-3.0-or-later. Something wrong? <a data-repo="issues" href="https://github.com">Report it</a>.</p>
 <p>Unofficial fan project, not affiliated with or endorsed by the makers of Deer Avenger. Deer Avenger is a trademark of its owner.</p>
 </footer>
 </main>
