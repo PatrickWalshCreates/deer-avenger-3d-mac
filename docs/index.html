@@ -20,7 +20,7 @@ a{color:var(--gold)}
 .hero{display:grid;grid-template-columns:1fr 1.15fr;gap:2.5rem;align-items:center;margin-bottom:3rem}
 .hero p{font-size:1.2rem;margin:0 0 1.6rem;text-shadow:0 1px 4px #000,0 0 16px #000;max-width:32rem}
 .hero img{width:100%;height:auto;display:block;border-radius:10px;box-shadow:0 14px 44px #000a}
-.get{display:inline-block;background:var(--gold);color:#171204;font-weight:800;font-size:1.2rem;padding:.8rem 1.5rem;border-radius:8px;text-decoration:none;box-shadow:0 3px 10px #0009}
+.get{display:inline-block;margin:0 .5rem .6rem 0;background:var(--gold);color:#171204;font-weight:800;font-size:1.2rem;padding:.8rem 1.5rem;border-radius:8px;text-decoration:none;box-shadow:0 3px 10px #0009}
 .get:hover{background:#ffd75f}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
 .small{display:block;margin-top:.8rem;font-size:.95rem;text-shadow:0 1px 4px #000}
@@ -40,8 +40,8 @@ footer{font-size:.92rem;text-shadow:0 1px 4px #000,0 0 12px #000}
 <h1>Deer Avenger 3D, on Apple Silicon and Modern Windows</h1>
 <p>Bring your own disc. The launcher translates the original game to C and builds it as a native 64-bit program, right on your computer.</p>
 <a class="get" data-repo="releases/latest/download/Deer-Avenger-3D-Mac.dmg" href="https://github.com">Download for Mac</a>
-<span class="small">Free. Apple Silicon, macOS 15 or later.</span>
-<span class="small"><strong>Modern Windows (10 and 11, 64-bit):</strong> playable, and the setup program comes with the next release. The <a data-repo="tree/windows" href="https://github.com">source</a> is up now.</span>
+<a class="get" data-repo="releases/latest/download/Deer-Avenger-3D-Windows-Setup.exe" href="https://github.com">Download for Windows</a>
+<span class="small">Free. Apple Silicon with macOS 15 or later, or 64-bit Windows 10 or 11.</span>
 </div>
 <img src="launcher.png" width="1520" height="1140" alt="The launcher, asking for a Deer Avenger 3D disc image">
 </section>
@@ -56,12 +56,21 @@ footer{font-size:.92rem;text-shadow:0 1px 4px #000,0 0 12px #000}
 </ol>
 </section>
 
+<section class="board">
+<h2>Get it running on Modern Windows</h2>
+<ol>
+<li>Run the setup program. It isn’t signed, so Windows may say it protected your PC: click <strong>More info → Run anyway</strong>.</li>
+<li>Open <strong>Deer Avenger 3D</strong> from the Start menu, click <strong>Choose Disc</strong> and pick the ISO image of your CD.</li>
+<li>Wait a minute or two, then click <strong>Play</strong>.</li>
+</ol>
+</section>
+
 <div class="pair">
 <section class="board">
 <h2>What you need</h2>
 <ul>
 <li>An ISO image of your own English Deer Avenger 3D CD. No game files are included or offered here.</li>
-<li>A Mac with Apple Silicon and macOS 15 or later, or, once its setup program is out, a PC with 64-bit Windows 10 or 11 and a Vulkan graphics driver.</li>
+<li>A Mac with Apple Silicon and macOS 15 or later, or a PC with 64-bit Windows 10 or 11 and a Vulkan graphics driver.</li>
 <li>1.5 GB of free space while building, 2 GB on Windows. The finished game takes about 290 MB.</li>
 </ul>
 </section>

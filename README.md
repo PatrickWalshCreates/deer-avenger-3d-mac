@@ -6,10 +6,10 @@ Play your own copy of *Deer Avenger 3D* as a native program on an Apple Silicon 
 
 This is an unofficial fan project. **It contains no game files.** You need an ISO image of your own English Deer Avenger 3D CD. The launcher translates the original program from that disc into code for your computer and builds the game there.
 
-| | Status |
+| | Download |
 | --- | --- |
-| Apple Silicon Mac | [Download the latest release](../../releases/latest) |
-| Modern Windows (10 and 11, 64-bit) | Playable. The setup program isn't released yet; the source is on the [`windows` branch](../../tree/windows) |
+| Apple Silicon Mac, macOS 15 or later | [Deer-Avenger-3D-Mac.dmg](../../releases/latest/download/Deer-Avenger-3D-Mac.dmg) |
+| Modern Windows (10 and 11, 64-bit) | [Deer-Avenger-3D-Windows-Setup.exe](../../releases/latest/download/Deer-Avenger-3D-Windows-Setup.exe) |
 
 ## About
 
@@ -30,13 +30,11 @@ You need an Apple Silicon Mac, macOS 15 or later, and 1.5 GB of free space while
 
 ## Install on Modern Windows
 
-The setup program will be on the Releases page with the next version. Once it is there:
-
-1. Run **Deer-Avenger-3D-Windows-Setup.exe**. It needs no administrator. The program isn't signed, so Windows may say it protected your PC: click **More info → Run anyway**.
+1. Download **Deer-Avenger-3D-Windows-Setup.exe** from [Releases](../../releases/latest) and run it. It needs no administrator. The program isn't signed, so Windows may say it protected your PC: click **More info → Run anyway**.
 2. Open **Deer Avenger 3D** from the Start menu, click **Choose Disc** and select your ISO.
 3. After a minute or two, click **Play**.
 
-You need 64-bit Windows 10 or 11, a graphics card with a Vulkan driver, and 2 GB of free space while building. Everything needed to build is in the setup program. It has been tested on one Windows 11 PC so far.
+You need 64-bit Windows 10 or 11, a graphics card with a Vulkan driver, and 2 GB of free space while building. Everything needed to build is in the setup program. With both built-in and dedicated graphics, the game takes the dedicated card; **F1 → Display → Graphics Card** changes that. It has been tested on one Windows 11 PC so far.
 
 ## Updating
 
@@ -78,7 +76,7 @@ Saves are in `~/Library/Application Support/Deer Avenger 3D/save`, on Windows in
 
 To build the launcher, install the Command Line Tools and version 0.1.2 of that project's installer app, then run `Launcher/package.sh`. `Launcher/test.sh <disc.iso>` tests the result from start to finish. To work on the game code, put the disc image next to this file as `Deer Avenger 3.iso`, run `python3 Static/recompile.py` once, then `Static/test.sh` and the other `Static/*-test.sh` scripts.
 
-The Windows version shares this code and is on the `windows` branch. [`Static/port.h`](https://github.com/PatrickWalshCreates/deer-avenger-3d-mac/blob/windows/Static/port.h) and [`Static/win`](https://github.com/PatrickWalshCreates/deer-avenger-3d-mac/tree/windows/Static/win) hold what differs in the game, [`Launcher/win`](https://github.com/PatrickWalshCreates/deer-avenger-3d-mac/tree/windows/Launcher/win) the launcher, build script and setup program. Its runtime and compiler come from [a fork of that project](https://github.com/PatrickWalshCreates/nfs-classics-pc-recompile): `tools/win_kit.py` there makes the kit. With Git Bash and `KIT` set to that folder, `Static/test.sh` and the others build and check the game, `Launcher/win/package.sh` makes the setup program, and `Launcher/win/test.sh <disc.iso>` tests the launcher.
+The Windows version is built from the same code. [`Static/port.h`](Static/port.h) and [`Static/win`](Static/win) hold what differs in the game, [`Launcher/win`](Launcher/win) the launcher, build script and setup program. Its runtime and compiler come from [a fork of that project](https://github.com/PatrickWalshCreates/nfs-classics-pc-recompile): `tools/win_kit.py` there makes the kit. With Git Bash and `KIT` set to that folder, `Static/test.sh` and the others build and check the game, `Launcher/win/package.sh` makes the setup program, and `Launcher/win/test.sh <disc.iso>` tests the launcher.
 
 ## License
 

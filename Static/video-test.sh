@@ -18,7 +18,7 @@ grep -q '^\[snapshot\]' $S/video-test.log
 [[ $(colors $S/video-150.ppm 0 0 640 480) -gt 50 ]] || { echo 'FAIL: logo picture'; exit 1; }
 ! grep -q '^\[screen\] 3' $S/video-test.log || { echo 'FAIL: skipping asked to quit'; exit 1; }
 echo 'PASS: logo video, skipping, and the cabin afterwards'
-NFSPC_KEYS='F5:m:24:190:-1:0;F22:m:24:190:0:1;F30:m:24:190:0:0' NFSPC_HEADLESS=1 INPUT_TRACE=1 FRAMES=1500 $S/engine >$S/video-test.log 2>&1 || { tail -3 $S/video-test.log; exit 1; }
+NFSPC_KEYS='F5:m:24:190:-1:0;F22:m:24:190:0:1;F30:m:24:190:0:0' NFSPC_HEADLESS=1 INPUT_TRACE=1 FRAMES=2100 $S/engine >$S/video-test.log 2>&1 || { tail -3 $S/video-test.log; exit 1; }
 grep -q '24,190 -> .* credits' $S/video-test.log
 [[ $(colors $S/frame.ppm 70 100 360 270) -gt 20 ]] || { echo 'FAIL: the TV is blank'; exit 1; }
 echo 'PASS: credits on the cabin TV'

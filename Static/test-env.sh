@@ -1,6 +1,7 @@
 # Sourced by the *-test.sh scripts, from the folder that holds work/. The checks are the same on macOS and in Git Bash on
 # Windows; this gives the few Mac tools they use another name there.
 if [[ "$(uname)" == Darwin ]]; then
+ export DA3_FPS=108                         # the speed the scripts were written at; the game can now draw much faster
  build(){ Static/optimize.sh; OBJECTS=work/optimized Static/run.sh --build; }
  png(){ sips -s format png "$1" --out "$2" >/dev/null; }
  size(){ stat -f %z "$1"; }
@@ -18,7 +19,7 @@ else
  size(){ stat -c %s "$1"; }
  share(){ MSYS_NO_PATHCONV=1 cmd /c mklink /J "$(cygpath -w "$2")" "$(cygpath -w "$1")" >/dev/null; }
  run_(){ run "$@"; }                       # one at a time: they would slow each other down
- # The scripts count frames, and were written on a Mac that draws about 108 a second. The game is held at 60 here, and
+ # The scripts count frames, at 108 a second. The game is held at 60 here, and
  # this moves every step to the same moment. The camera stops a little further left here, so the door is clicked in its middle.
  pace(){
   export FRAMES=$((FRAMES*60/108))
