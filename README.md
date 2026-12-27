@@ -1,4 +1,4 @@
-# Deer Avenger 3D for Apple Silicon and Windows
+# Deer Avenger 3D for Apple Silicon and Modern Windows
 
 Play your own copy of *Deer Avenger 3D* as a native program on an Apple Silicon Mac or a modern 64-bit Windows PC, rebuilt in C from your disc. No emulator, Wine or Rosetta.
 
@@ -9,11 +9,11 @@ This is an unofficial fan project. **It contains no game files.** You need an IS
 | | Status |
 | --- | --- |
 | Apple Silicon Mac | [Download the latest release](../../releases/latest) |
-| 64-bit Windows 10 and 11 | Playable. The setup program isn't released yet; the source is on the [`windows` branch](../../tree/windows) |
+| Modern Windows (10 and 11, 64-bit) | Playable. The setup program isn't released yet; the source is on the [`windows` branch](../../tree/windows) |
 
 ## About
 
-The original 32-bit Windows game, translated to C and compiled to run natively on Apple Silicon and 64-bit Windows.
+The original 32-bit Windows game, translated to C and compiled to run natively on Apple Silicon and modern 64-bit Windows.
 
 The translation is made on your computer, from your own disc. C code written for this project then takes the place of the old Windows and DirectX parts the game relied on: picture, sound, text, input and files. The game's own engine and logic stay as they were.
 
@@ -28,7 +28,7 @@ By PatrickWalshCreates. Built with the original [NFS Classics for Apple Silicon]
 
 You need an Apple Silicon Mac, macOS 15 or later, and 1.5 GB of free space while building. The finished game takes about 290 MB. It has been tested on one Mac so far, so reports from others are welcome.
 
-## Install on Windows
+## Install on Modern Windows
 
 The setup program will be on the Releases page with the next version. Once it is there:
 
